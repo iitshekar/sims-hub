@@ -116,8 +116,11 @@ const HS={physics:'Measurement and Units|Motion|Forces and Newton’s Laws|Momen
 
 /* What is ready. Keys: curriculum/year/subject/part of the chapter name */
 const L='https://iitshekar.github.io/';
-const R={meas:{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html'},dens:{sim:L+'density-lab/'},sound:{sim:'phy-3-4-sound.html',ws:'phy-3-4-worksheet.html'},elec:{sim:'y7-electricity.html',ws:'y7-electricity-worksheet.html'},peri:{sim:L+'periscope-mission/'},dig:{sim:L+'digestion-journey/'},enz:{sim:L+'enzyme-factory/'},heart:{sim:L+'heart-hero/'},rear:{sim:L+'rear-guard/',note:'needs camera'}};
+const R={meas:{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html'},dens:{sim:L+'density-lab/'},sound:{sim:'phy-3-4-sound.html',ws:'phy-3-4-worksheet.html'},elec:{sim:'y7-electricity.html',ws:'y7-electricity-worksheet.html'},sol:{sim:'y8-solutions.html',ws:'y8-solutions-worksheet.html'},frac:{sim:'y7-fractions.html',ws:'y7-fractions-worksheet.html'},cell:{sim:'y7-cells.html',ws:'y7-cells-worksheet.html'},peri:{sim:L+'periscope-mission/'},dig:{sim:L+'digestion-journey/'},enz:{sim:L+'enzyme-factory/'},heart:{sim:L+'heart-hero/'},rear:{sim:L+'rear-guard/',note:'needs camera'}};
 const READY=[
+['igcse/8/chemistry','Properties of materials',R.sol],['cbse/8/chemistry','9 The Amazing',R.sol],['american/8/chemistry','Mixtures and Solutions',R.sol],
+['igcse/7/maths','Fractions',R.frac],['cbse/7/maths','Part 1: 8 Working with Fractions',R.frac],['icse/7/maths','Fractions',R.frac],
+['igcse/7/biology','Cells',R.cell],['icse/6/biology','The Cell',R.cell],['american/6/biology','Cells',R.cell],
 ['igcse/6/physics','Light',R.peri],['igcse/7/physics','Electricity',R.elec],['igcse/8/biology','Diet',R.dig],['igcse/8/biology','Enzymes',R.enz],
 ['igcse/9/physics','1.1',R.meas],['igcse/9/physics','1.4',R.dens],['igcse/9/physics','3.4',R.sound],['igcse/9/biology','9 Transport in animals',R.heart],['igcse/10/physics','3.2',R.rear],
 ['igcse/11/physics','1.1',R.meas],['igcse/11/physics','1.4',R.dens],['igcse/11/physics','3.4',R.sound],['igcse/11/biology','9 Transport in animals',R.heart],
