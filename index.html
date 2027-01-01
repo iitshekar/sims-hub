@@ -44,26 +44,17 @@ else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)do
 const inTG=!!(tg&&tg.initData);
 
 /* ---------- content map: curriculum → year → subject → term → topic ---------- */
-const CUR=[{id:'igcse',name:'IGCSE',ic:'🎓',desc:'Cambridge IGCSE · Years 9–10',open:true},{id:'cbse',name:'CBSE',ic:'🇮🇳',desc:'Coming soon'},{id:'icse',name:'ICSE',ic:'📘',desc:'Coming soon'}];
+const CUR=[{id:'igcse',name:'IGCSE',ic:'🎓',desc:'Cambridge IGCSE · Years 9–10',open:true},{id:'emirates',name:'Emirates NT Exam',ic:'🇦🇪',desc:'Entrance exam prep · Maths & Physics',open:true,flat:true},{id:'cbse',name:'CBSE',ic:'🇮🇳',desc:'Coming soon'},{id:'icse',name:'ICSE',ic:'📘',desc:'Coming soon'}];
 const YEARS=[{id:'y9',name:'Year 9',ic:'9️⃣'},{id:'y10',name:'Year 10',ic:'🔟'}];
 const SUBJ=[{id:'physics',name:'Physics',ic:'⚛️',open:true},{id:'chemistry',name:'Chemistry',ic:'🧪'},{id:'maths',name:'Maths',ic:'📐'}];
 const T=(y,t,code,title,desc,x)=>Object.assign({y,t,code,title,desc},x||{});
 const TOPICS={physics:[
- T('y9',1,'1.1','Physical quantities & measurement','Ruler, measuring cylinder, timing, scalars & vectors',{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html',isNew:true}),
- T('y9',1,'1.2','Motion','Speed, velocity, acceleration, distance–time and speed–time graphs'),
- T('y9',1,'1.3','Mass and weight','Mass, weight and gravitational field strength'),
+ T('y9',1,'1.1','Physical quantities & measurement','Ruler, measuring cylinder, timing, scalars & vectors',{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html'}),
  T('y9',1,'1.4','Density','Density of regular and irregular objects, floating and sinking',{sim:'https://iitshekar.github.io/density-lab/',simNote:'earlier version'}),
- T('y9',2,'1.5','Forces','Effects of forces, turning effect, centre of gravity'),
- T('y9',2,'1.6','Momentum','Momentum, impulse and collisions'),
- T('y9',2,'1.7','Energy, work and power','Energy stores, work done, power, efficiency, energy resources'),
- T('y9',2,'1.8','Pressure','Pressure on surfaces and in liquids'),
- T('y9',3,'2.1','Kinetic particle model of matter','States of matter, particle model, gases and pressure'),
- T('y9',3,'2.2','Thermal properties & temperature','Thermal expansion, specific heat capacity, melting and boiling'),
- T('y9',3,'2.3','Transfer of thermal energy','Conduction, convection and radiation'),
+ T('y9',3,'3.4','Sound','Vibrations, longitudinal waves, loudness & pitch, speed of sound, echoes & ultrasound',{sim:'phy-3-4-sound.html',ws:'phy-3-4-worksheet.html',isNew:true}),
  T('y10',1,'3.1','General properties of waves','Transverse and longitudinal waves, wave equation'),
  T('y10',1,'3.2','Light','Reflection, refraction, lenses and dispersion'),
  T('y10',1,'3.3','Electromagnetic spectrum','Regions of the EM spectrum, uses and dangers'),
- T('y10',1,'3.4','Sound','Sound waves, speed of sound, echoes and ultrasound'),
  T('y10',2,'4.1','Simple magnetism','Magnets, magnetic fields and magnetic materials'),
  T('y10',2,'4.2','Electrical quantities','Charge, current, voltage, resistance, electrical energy and power'),
  T('y10',2,'4.3','Electric circuits','Series and parallel circuits, potential dividers'),
@@ -73,6 +64,9 @@ const TOPICS={physics:[
  T('y10',3,'5.2','Radioactivity','Alpha, beta, gamma, half-life and safety'),
  T('y10',3,'6.1','Earth and the Solar System','Earth, Moon, Sun and the planets'),
  T('y10',3,'6.2','Stars and the Universe','Life cycle of stars, galaxies and the Big Bang')]};
+const EMI={maths:[{code:'M1',title:'Algebraic expressions',desc:'Like terms, adding & subtracting, multiplying & expanding brackets, timed exam practice',sim:'ema-algebra.html',ws:'ema-algebra-worksheet.html',isNew:true}],
+ physics:[{code:'P1',title:'Atomic structure',desc:'Protons, neutrons & electrons, atomic models, gold foil, shells & energy levels, isotopes',sim:'ema-atom.html',ws:'ema-atom-worksheet.html',isNew:true}]};
+const EMSUBJ=[{id:'maths',name:'Maths',ic:'📐',desc:'Simulations & worksheets'},{id:'physics',name:'Physics',ic:'⚛️',desc:'Simulations & worksheets'}];
 
 /* ---------- router ---------- */
 const app=document.getElementById('app');
@@ -85,14 +79,19 @@ function render(){
  if(tg){try{h.length?tg.BackButton.show():tg.BackButton.hide();}catch(e){}}
  if(!c){app.innerHTML=`<div class="info">👋 Welcome! Choose your curriculum, year, subject and term, then open a <b>simulation</b> or a printable <b>worksheet</b>. New topics are added regularly.</div><h2>Choose your curriculum</h2>`+tiles(CUR.map(x=>({...x,lock:!x.open})),'#');return;}
  const C=find(CUR,c);if(!C||!C.open){location.hash='#/';return;}
+ if(C.flat){if(!y){app.innerHTML=crumbs([['Home','#/'],[C.name]])+`<div class="info">Practice for the Emirates entrance exam: <b>3-option MCQs</b>, <b>no calculator</b>.</div><h2>${C.name}: choose a subject</h2>`+tiles(EMSUBJ,'#/'+c);return;}
+  const Sb=find(EMSUBJ,y);if(!Sb){location.hash='#/'+c;return;}return topicList(EMI[y]||[],crumbs([['Home','#/'],[C.name,'#/'+c],[Sb.name]]),`${C.name} · ${Sb.name}`);}
  if(!y){app.innerHTML=crumbs([['Home','#/'],[C.name]])+`<h2>${C.name}: choose your year</h2>`+tiles(YEARS.map(x=>({...x,desc:'Terms 1–3'})),'#/'+c);return;}
  const Y=find(YEARS,y);if(!Y){location.hash='#/'+c;return;}
  if(!s){app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name]])+`<h2>${Y.name}: choose a subject</h2>`+tiles(SUBJ.map(x=>({...x,lock:!x.open,desc:x.open?'Simulations & worksheets':'Coming soon'})),`#/${c}/${y}`);return;}
  const Sb=find(SUBJ,s);if(!Sb||!Sb.open){location.hash=`#/${c}/${y}`;return;}
  const tops=TOPICS[s].filter(x=>x.y===y);
- if(!t){app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name]])+`<h2>${Y.name} ${Sb.name}: choose a term</h2>`+tiles([1,2,3].map(n=>{const k=tops.filter(x=>x.t===n),r=k.filter(x=>x.sim).length;return {id:'t'+n,name:'Term '+n,ic:['1️⃣','2️⃣','3️⃣'][n-1],desc:`${k.length} topics · ${r} ready`};}),`#/${c}/${y}/${s}`);return;}
+ if(!t){app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name]])+`<h2>${Y.name} ${Sb.name}: choose a term</h2>`+tiles([1,2,3].map(n=>{const k=tops.filter(x=>x.t===n),r=k.filter(x=>x.sim).length;return {id:'t'+n,name:'Term '+n,ic:['1️⃣','2️⃣','3️⃣'][n-1],desc:k.length?`${k.length} topic${k.length>1?"s":""} · ${r} ready`:"Waiting for topics"};}),`#/${c}/${y}/${s}`);return;}
  const n=+t.replace('t','');const list=tops.filter(x=>x.t===n);
- app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name,`#/${c}/${y}/${s}`],['Term '+n]])+`<h2>${Y.name} ${Sb.name} · Term ${n}</h2>`+list.map(x=>`<div class="topic"><div class="t"><span class="code">${x.code}</span>${x.title} ${x.isNew?'<span class="soon new">NEW</span>':''}${!x.sim&&!x.ws?'<span class="soon">🔒 Coming soon</span>':''}</div><div class="d">${x.desc}</div><div class="btns">
+ topicList(list,crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name,`#/${c}/${y}/${s}`],['Term '+n]]),`${Y.name} ${Sb.name} · Term ${n}`);
+}
+function topicList(list,cr,title){
+ app.innerHTML=cr+`<h2>${title}</h2>`+(list.length?'':'<div class="info">Topics for this term are coming soon.</div>')+list.map(x=>`<div class="topic"><div class="t"><span class="code">${x.code}</span>${x.title} ${x.isNew?'<span class="soon new">NEW</span>':''}${!x.sim&&!x.ws?'<span class="soon">🔒 Coming soon</span>':''}</div><div class="d">${x.desc}</div><div class="btns">
   ${x.sim?`<button class="btn" data-sim="${x.sim}">▶️ Simulation${x.simNote?' <small>('+x.simNote+')</small>':''}</button>`:'<span class="btn off">▶️ Simulation</span>'}
   ${x.ws?`<button class="btn ws" data-ws="${x.ws}">🖨️ Worksheet</button>`:'<span class="btn off">🖨️ Worksheet</span>'}</div></div>`).join('');
  app.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const u=b.dataset.sim;location.href=u;});

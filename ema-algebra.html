@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebraic Expressions – Emirates NT Exam Simulation</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1d2433;--muted:#5b6475;--brand:#c62828;--accent:#1565c0;--ok:#2e7d32;--bad:#c62828;--warn:#e67e00;--line:#dde3ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+svg text{font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+header{background:#fff;border-bottom:4px solid var(--brand);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;z-index:30}
+header h1{font-size:1.15rem;margin:0}
+header .sub{font-size:.8rem;color:var(--muted)}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.toggles button{border:1px solid var(--line);background:#f7f9fc;border-radius:99px;padding:6px 12px;font-size:.85rem;cursor:pointer}
+.toggles button.off{opacity:.55;text-decoration:line-through}
+#steps{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:29}
+#steps span{font-size:.75rem;padding:4px 10px;border-radius:99px;background:#eef1f6;color:var(--muted)}
+#steps span.done{background:#e3f2e5;color:var(--ok)}
+#steps span.now{background:var(--brand);color:#fff;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(20,30,60,.07);padding:18px}
+.grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,1fr);gap:16px;align-items:start}
+.grid.wide{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+@media(max-width:820px){.grid,.grid.wide{grid-template-columns:1fr}}
+h2{margin:.1em 0 .4em;font-size:1.3rem;color:var(--brand)}
+h3{margin:.2em 0 .3em}
+.lead{color:var(--muted)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;cursor:pointer;font-weight:600}
+.btn:disabled{background:#9fb3c8!important;color:#fff!important;cursor:not-allowed}
+.btn.green{background:var(--ok)}
+.btn.light{background:#eef3fa;color:var(--accent)}
+.btn.red{background:var(--bad)}
+.btn.on{background:#f9a825;color:#3a2a00}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+input[type=text]{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;width:100%}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+#scopeCard{padding:8px;position:sticky;top:120px}
+#scope{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;margin:auto;touch-action:none;border-radius:10px}
+#scope .part .real{opacity:0;transition:opacity .4s}
+#scope .part.placed .real{opacity:1}
+#scope .part.placed .ghost{display:none}
+#scope .ghost{fill:rgba(120,130,150,.07);stroke:#8a94a6;stroke-dasharray:5 4;stroke-width:1.5}
+#scope .part.glow .ghost{stroke:#ffb300;stroke-dasharray:none;animation:blink .5s 6 alternate}
+#scope .lab{display:none;font-size:12px;font-weight:600;fill:#263238}
+#scope .lab line{stroke:#546e7a;stroke-width:1}
+#scope .lab.on{display:block}
+#scope.nolabels .lab{display:none}
+#scope .mg.glow .ghost{display:block!important}
+@keyframes blink{from{stroke-width:1.5}to{stroke-width:6}}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:12px 0}
+.piece{background:#fafbfd;border:2px solid var(--line);border-radius:10px;padding:6px;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;font-size:.82rem;font-weight:600}
+.piece:hover{border-color:#90caf9}
+.piece.sel{border-color:var(--accent);background:#e3f2fd}
+.piece .ico{width:100%;height:46px;display:block;margin-bottom:3px;pointer-events:none}
+.dragghost{position:fixed;pointer-events:none;z-index:100;transform:translate(-50%,-50%) scale(1.1);opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.25);width:105px}
+.msg{min-height:1.6em;font-weight:600;padding:6px 10px;border-radius:8px}
+.msg.good{background:#e8f5e9;color:var(--ok)}
+.msg.bad{background:#fdecea;color:var(--bad)}
+.msg.info{background:#e3f2fd;color:var(--accent)}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.85rem;margin:6px 0}
+.chain span{background:#e8f5e9;color:var(--ok);padding:3px 8px;border-radius:99px;font-weight:600}
+.chain span.q{background:#fff3e0;color:var(--warn)}
+.mcq .q{font-weight:700;font-size:1.05rem;margin:6px 0 10px}
+.mcq .fig svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto 8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.98rem;cursor:pointer;font-family:inherit;color:inherit}
+.opt:hover:not(:disabled){border-color:#90caf9;background:#f5faff}
+.opt b{display:inline-block;width:1.6em;color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:#e3f2fd}
+.opt.right{border-color:var(--ok);background:#e8f5e9}
+.opt.wrong{border-color:var(--bad);background:#fdecea;opacity:.75;cursor:not-allowed}
+.fb{margin-top:8px;padding:8px 10px;border-radius:8px;display:none}
+.fb.good,.fb.bad,.fb.hint{display:block}
+.fb.good{background:#e8f5e9;color:var(--ok)}
+.fb.bad{background:#fdecea;color:var(--bad)}
+.fb.hint{background:#fff8e1;color:#8a5a00}
+.conf{margin-top:10px;display:none}
+.conf.show{display:block}
+.conf button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;margin:3px;cursor:pointer;font:inherit}
+.conf button.sel{border-color:var(--accent);background:#e3f2fd}
+.info{background:#f7f9fc;border-left:5px solid var(--brand);border-radius:8px;padding:10px 14px;margin:10px 0}
+.sandbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border:2px dashed #ffb74d;border-radius:12px;background:#fffaf0;margin:10px 0}
+#beam{width:80px;cursor:grab;touch-action:none}
+.locked{opacity:.35;pointer-events:none;filter:grayscale(.7)}
+.sim{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+input[type=range]{width:100%}
+.readout{background:#f7f9fc;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.95rem}
+.checks{font-size:.9rem;color:var(--muted);margin-top:6px}
+.checks .yes{color:var(--ok);font-weight:600}
+.rag{display:flex;gap:6px;margin:6px 0 14px}
+.rag button{flex:1;border:2px solid var(--line);border-radius:10px;padding:8px;background:#fff;cursor:pointer;font-weight:600;font:inherit}
+.rag button.r.sel{background:#ef5350;color:#fff;border-color:#ef5350}
+.rag button.a.sel{background:#ffb300;color:#fff;border-color:#ffb300}
+.rag button.g.sel{background:#43a047;color:#fff;border-color:#43a047}
+.tip{font-size:.85rem;color:var(--muted)}
+.complete{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:12px;padding:12px 14px;margin:10px 0}
+.complete b{color:var(--ok)}
+.lockmsg{font-size:.85rem;color:var(--muted);margin-top:6px}
+.rotrow{display:none}
+.rotrow.show{display:flex}
+.stat{font-size:.92rem;color:var(--muted)}
+.stat b{color:var(--ink)}
+.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border:3px solid var(--ok);color:var(--ok);font-weight:800;font-size:1.6rem;padding:12px 24px;border-radius:14px;box-shadow:0 6px 20px rgba(20,30,60,.2);text-align:center;white-space:nowrap;animation:pop .45s ease-out;z-index:5}
+.banner small{display:block;font-size:.9rem;color:var(--ink);font-weight:600}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.wrapR{position:relative}
+.eyeview{width:100%;max-width:300px;display:block;margin:6px auto}
+.modal{position:fixed;inset:0;background:rgba(20,30,60,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.modal .box{background:#fff;border-radius:14px;padding:20px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .box h3{color:var(--brand)}
+
+.numin{width:130px;padding:9px;font-size:1.05rem;border:2px solid var(--line);border-radius:8px;font-family:inherit}
+.numq{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bin{min-height:150px;border:2px dashed #90caf9;border-radius:12px;padding:10px;background:#fafbfd}
+.bin h3{margin:0 0 6px;font-size:1rem}
+.vchip{display:inline-block;padding:9px 14px;border-radius:99px;background:#e3f2fd;color:var(--accent);font-weight:700;margin:4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.vchip.sel{outline:3px solid #f9a825}.vchip.ok{background:#e8f5e9;color:var(--ok);cursor:default}
+.watch{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.2rem;font-weight:800;text-align:center;background:#1d2433;color:#7CFC98;border-radius:10px;padding:8px;margin-top:8px}
+.mcq .fig{margin-bottom:6px}
+.numin{width:130px;padding:9px;font-size:1.05rem;border:2px solid var(--line);border-radius:8px;font-family:inherit}
+.numq{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bin{min-height:110px;border:2px dashed #90caf9;border-radius:12px;padding:8px;background:#fafbfd}.bin h3{margin:0 0 6px;font-size:.95rem}
+.vchip{display:inline-block;padding:9px 14px;border-radius:99px;background:#e3f2fd;color:var(--accent);font-weight:700;margin:4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:1.05rem}
+.vchip.sel{outline:3px solid #f9a825}.vchip.ok{background:#e8f5e9;color:var(--ok);cursor:default}
+.bld{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.cf{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center}
+.cf .btn{padding:6px 14px;font-size:1.2rem}.cv{display:inline-block;min-width:44px;font-size:1.4rem;font-weight:800;text-align:center}
+.prev{font-size:1.15rem;margin:6px 0}.prev b{color:var(--brand);font-size:1.3rem}
+.watch{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.2rem;font-weight:800;text-align:center;background:#1d2433;color:#7CFC98;border-radius:10px;padding:8px;margin-top:8px}
+/* report */
+#report h2{margin-top:0}
+.rhead{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.95rem;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{background:#f7f9fc;border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.kpi .v{font-size:1.5rem;font-weight:800}
+.kpi .l{font-size:.8rem;color:var(--muted)}
+.band{display:inline-block;white-space:nowrap;font-size:.8rem;padding:3px 10px;border-radius:99px;font-weight:700;color:#fff}
+.band.above{background:#2e7d32}.band.inline{background:#1565c0}.band.below{background:#c62828}
+table.sc{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+table.sc td,table.sc th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.bar{height:12px;background:#eceff4;border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:99px}
+.pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;font-weight:700}
+.pill.R{background:#ef5350;color:#fff}.pill.A{background:#ffb300;color:#fff}.pill.G{background:#43a047;color:#fff}
+ul.tight{margin:4px 0;padding-left:20px}
+details{margin-top:10px}
+@media print{header,#steps,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <pattern id="bricks" width="30" height="16" patternUnits="userSpaceOnUse"><rect width="30" height="16" fill="#c4583a"/><path d="M0 0H30M0 8H30M15 0V8M0 8V16M30 8V16" stroke="#f1d8c8" stroke-width="1.6"/></pattern>
+ <pattern id="wood" width="60" height="16" patternUnits="userSpaceOnUse"><rect width="60" height="16" fill="#8a5a36"/><path d="M0 15H60M30 0V15" stroke="#6b4426" stroke-width="2"/></pattern>
+ <pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#c58b4b"/><path d="M0 6 Q6 3 12 6" stroke="#a46c33" stroke-width="1.2" fill="none"/></pattern>
+ <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e3e8f0"/><line x1="0" y1="0" x2="0" y2="8" stroke="#7d8aa8" stroke-width="2.5"/></pattern>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eef8ff"/></linearGradient>
+ <linearGradient id="armySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb0c2"/><stop offset="1" stop-color="#dfe5ea"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9f6ff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#b9d9ef"/></linearGradient>
+ <linearGradient id="tubeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26a69a"/><stop offset=".5" stop-color="#4db6ac"/><stop offset="1" stop-color="#00897b"/></linearGradient>
+ <radialGradient id="tableGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".6" stop-color="#ffd84d" stop-opacity=".45"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vignette"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+ <filter id="glowY" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffd000" flood-opacity=".9"/></filter>
+</defs></svg>
+<header>
+  <div>
+    <h1>🧮 Algebra Lab: Adding, Subtracting &amp; Multiplying Expressions</h1>
+    <div class="sub">Emirates NT Entrance Exam · Maths · Algebraic expressions (add, subtract, multiply) · No calculator</div>
+  </div>
+  <div class="toggles noprint">
+    <button id="tHub" title="Back to Sims Hub">⬅ Sims Hub</button>
+    <button id="tSound" title="Sound effects">🔊 Sound</button>
+    <button id="tVoice" title="Read explanations aloud">🗣️ Voice</button>
+    <button id="tRestart" title="Restart this level">↺ Restart level</button>
+    <button id="tReset" title="Start the whole activity again">⟲ Reset all</button>
+  </div>
+</header>
+<div id="steps"></div>
+<main id="main"></main>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={},html=''){const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k]);}if(html)e.innerHTML=html;return e;}
+function S_(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function T_(p,x,y,t,a){const e=S_('text',Object.assign({x,y},a||{}),p);e.textContent=t;return e;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const normDeg=a=>((a%360)+360)%360;
+const fmtT=s=>{s=Math.round(s);return s<60?`${s} s`:`${Math.floor(s/60)} min ${s%60} s`;};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function svgPtOf(svg,cx,cy){const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function animateVal(dur,fn,done){const t0=performance.now();const st=t=>{const k=clamp((t-t0)/dur,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(st);else done&&done();};requestAnimationFrame(st);}
+function svgDrag(svg,target,{start,move,end}){target.addEventListener('pointerdown',e=>{if(start&&start(e)===false)return;e.preventDefault();const p0=svgPtOf(svg,e.clientX,e.clientY);
+  const mv=ev=>{const p=svgPtOf(svg,ev.clientX,ev.clientY);move(p.x-p0.x,p.y-p0.y,p);};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);end&&end();};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});}
+
+/* ============ state (saved, so a refresh never skips ahead) ============ */
+const KEY='simsHub.emirates.maths.algebra.v1';
+function freshState(){return {stage:0,name:'',cls:'',start:0,end:0,pre:[],exit:[],items:[],mis:[],hints:[],refl:{},lv:{}};}
+let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!S||typeof S!=='object'||!Array.isArray(S.items))S=freshState();
+let soundOn=true,voiceOn=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function record(sc,correct,label){S.items.push({lv:S.stage,sc,correct:!!correct,label});save();}
+function misc(m){if(m&&!S.mis.some(x=>x.m===m))S.mis.push({lv:S.stage,m});save();}
+function useHint(){S.hints.push(S.stage);save();}
+
+/* ============ sound (Web Audio, no files) ============ */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,{type='sine',vol=.2,t=0,f2=null}={}){const c=ac();if(!c||!soundOn)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.05);}
+const SFX={
+ click(){tone(660,.07,{vol:.12});},
+ pick(){tone(520,.06,{vol:.12,type:'triangle'});},
+ snap(){tone(420,.08,{vol:.2,type:'triangle'});tone(840,.14,{vol:.15,t:.06});},
+ correct(){tone(660,.15,{vol:.2});tone(880,.28,{vol:.2,t:.12});},
+ wrong(){tone(190,.25,{type:'square',vol:.07});tone(140,.3,{type:'square',vol:.07,t:.13});},
+ zap(){tone(1200,.25,{f2:500,vol:.1,type:'triangle'});},
+ shine(){[880,1100,1320,1760].forEach((f,i)=>tone(f,.16,{vol:.07,t:i*.07}));},
+ click2(){tone(300,.05,{vol:.15,type:'square'});},
+ fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,{vol:.16,type:'triangle',t:i*.13}));tone(1047,.7,{vol:.14,t:.55});}
+};
+/* voice */
+let voice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();if(!voiceOn||!t)return;const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));if(voice)u.voice=voice;u.rate=.95;speechSynthesis.speak(u);}
+$('#tSound').onclick=()=>{soundOn=!soundOn;$('#tSound').classList.toggle('off',!soundOn);if(soundOn)SFX.click();};
+$('#tVoice').onclick=()=>{voiceOn=!voiceOn;$('#tVoice').classList.toggle('off',!voiceOn);if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();};
+
+/* ============ steps bar + level locking ============ */
+const STEPS=["Start", "Pre-check", "1 Like terms", "2 Add & subtract", "3 Multiply", "4 Exam practice", "Exit check", "Reflect", "Report"];
+function setStep(i){$('#steps').innerHTML=STEPS.map((s,j)=>`<span class="${j<i?'done':j===i?'now':''}">${j<i?'✓ ':j>i?'🔒 ':''}${s}</span>`).join('');window.scrollTo({top:0,behavior:'smooth'});
+ $('#tRestart').style.display=(i>=1&&i<=6)?'':'none';}
+const main=$('#main');
+let cleanups=[];const onClean=f=>cleanups.push(f);
+function clear(){main.innerHTML='';if('speechSynthesis' in window)speechSynthesis.cancel();cleanups.forEach(f=>{try{f();}catch(e){}});cleanups=[];}
+function go(i){S.stage=i;save();clear();setStep(i);SCREENS[i]();}
+/* restarting a level wipes only that level's data, then starts it fresh */
+function purge(i){S.items=S.items.filter(x=>x.lv!==i);S.mis=S.mis.filter(x=>x.lv!==i);S.hints=S.hints.filter(x=>x!==i);delete S.lv[i];if(i===1)S.pre=[];if(i===6)S.exit=[];if(i===7)S.refl={};}
+function restartLevel(i){purge(i);go(i);}
+function modal(title,text,yes,onYes){const m=el('div',{class:'modal'},`<div class="box"><h3>${title}</h3><p>${text}</p><div class="row"><button class="btn light" data-a="n">Cancel</button><button class="btn red" data-a="y">${yes}</button></div></div>`);document.body.appendChild(m);
+ m.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a&&e.target!==m)return;m.remove();if(a==='y')onYes();};}
+$('#tRestart').onclick=()=>modal('↺ Restart this level?','Your work in this level will be cleared. Earlier levels are kept.','Restart level',()=>restartLevel(S.stage));
+$('#tReset').onclick=()=>modal('⟲ Reset everything?','This clears all levels, the reflection and the report card, and goes back to the start.','Reset all',()=>{S=freshState();save();go(0);});
+/* "level complete" box: the only way forward */
+function levelDone(box,text,nextLabel){S.lv[S.stage]=Object.assign(S.lv[S.stage]||{},{done:true});save();SFX.fanfare();
+ box.insertAdjacentHTML('beforeend',`<div class="complete">✅ <b>${STEPS[S.stage]} complete!</b> ${text||''}</div><div class="row"><button class="btn green" id="nextLv">${nextLabel||('Unlock '+STEPS[S.stage+1]+' ➜')}</button></div>`);
+ const b=$('#nextLv');b.onclick=()=>go(S.stage+1);b.scrollIntoView({behavior:'smooth',block:'center'});}
+function lvData(){return S.lv[S.stage]=S.lv[S.stage]||{};}
+
+/* ============ success criteria ============ */
+const SCN={"SC1": "I can identify and collect like terms.", "SC2": "I can add and subtract algebraic expressions, including a minus sign in front of a bracket.", "SC3": "I can multiply algebraic terms and expand single and double brackets.", "SC4": "I can answer exam-style algebra questions quickly and accurately without a calculator."};
+const SCS={"SC1": "Like terms", "SC2": "Adding & subtracting", "SC3": "Multiplying & expanding", "SC4": "Exam speed & accuracy"};
+
+/* ============ MCQ component ============ */
+function mcq(box,q,{mode='learn',label='',onDone,title=''}={}){
+ box.innerHTML='';const w=el('div',{class:'mcq'});
+ if(title)w.appendChild(el('div',{class:'tip'},title));
+ w.appendChild(el('div',{class:'q'},q.q));
+ if(q.fig)w.appendChild(el('div',{class:'fig'},q.fig));
+ const list=el('div',{class:'opts'}),fb=el('div',{class:'fb'});let first=true,done=false,hinted=false,chosen=null,conf=null;
+ const opts=shuffle(q.opts);let ready=()=>{};
+ const confBox=el('div',{class:'conf'},'<div class="tip">How sure are you?</div>');
+ const nextBtn=el('button',{class:'btn',disabled:''},'Next ➜');
+ opts.forEach((o,i)=>{const b=el('button',{class:'opt'},`<b>${'ABCD'[i]}</b>${o.t}`);
+  b.onclick=()=>{if(done||b.disabled)return;
+   if(mode==='test'){list.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');chosen=o;SFX.click();confBox.classList.add('show');ready();return;}
+   if(o.ok){done=true;b.classList.add('right');SFX.correct();fb.className='fb good';fb.innerHTML='✅ Correct!'+(first?'':' (on a second try – keep going!)')+(q.why?' '+q.why:'');
+    record(q.sc,first&&!hinted,label||q.q);setTimeout(()=>onDone&&onDone(first&&!hinted),q.why?1900:1100);}
+   else{first=false;b.classList.add('wrong');b.disabled=true;SFX.wrong();misc(o.mis);fb.className='fb bad';fb.innerHTML='❌ '+(o.fb||'Not quite – think again and try another answer.');}
+  };list.appendChild(b);});
+ w.appendChild(list);
+ if(mode==='test'){
+  [['sure','😀 Sure'],['unsure','🤔 Unsure'],['guess','🎲 Guessing']].forEach(([v,t])=>{const c=el('button',{},t);c.onclick=()=>{confBox.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');conf=v;SFX.click();ready();};confBox.appendChild(c);});
+  w.appendChild(confBox);const r=el('div',{class:'row'});r.appendChild(nextBtn);w.appendChild(r);
+  ready=()=>{nextBtn.disabled=!(chosen&&conf);};
+  nextBtn.onclick=()=>{if(!chosen||!conf)return;onDone({ok:!!chosen.ok,conf,mis:chosen.mis,ans:chosen.t});};
+ }else{
+  w.appendChild(fb);
+  if(q.hint){const hb=el('button',{class:'btn light'},'💡 Hint');hb.onclick=()=>{if(hinted||done)return;hinted=true;useHint();fb.className='fb hint';fb.innerHTML='💡 '+q.hint;hb.disabled=true;};const r=el('div',{class:'row'});r.appendChild(hb);w.appendChild(r);}
+ }
+ box.appendChild(w);
+}
+function quizSeq(box,qs,{title,labelPre,onAll}){let i=0;const show=()=>{if(i>=qs.length){onAll();return;}mcq(box,qs[i],{title:`${title} – question ${i+1} of ${qs.length}`,label:labelPre+qs[i].q.replace(/<[^>]+>/g,''),onDone:()=>{i++;show();}});};show();}
+
+function wedge(cx,cy,r,a1,a2,sw){return `M ${cx} ${cy} L ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)} A ${r} ${r} 0 0 ${sw} ${cx+r*Math.cos(a2)} ${cy+r*Math.sin(a2)} Z`;}
+function arrow(g,x,y,a,c,s=10){S_('path',{d:`M ${s} 0 L ${-s*.75} ${-s*.7} L ${-s*.35} 0 L ${-s*.75} ${s*.7} Z`,fill:c,transform:`translate(${x} ${y}) rotate(${deg(a)})`},g);}
+/* ============ numeric answer component ============ */
+/* first try correct (and no hint) counts for mastery; 3 wrong tries → answer shown */
+function numCheck(box,{q,unit,ans,tol,sc,label,hint,wrongFb,why,onOk,accept}){
+ const w=el('div',{class:'mcq numq'});w.innerHTML=`<div class="q">${q}</div><div class="row"><input type="number" step="any" inputmode="decimal" class="numin" aria-label="answer"> <b>${unit||''}</b><button class="btn">✔ Check</button>${hint?'<button class="btn light hb">💡 Hint</button>':''}</div><div class="fb"></div>`;
+ box.appendChild(w);const inp=w.querySelector('.numin'),btn=w.querySelector('.btn'),fb=w.querySelector('.fb'),hb=w.querySelector('.hb');let tries=0,hinted=false,done=false;
+ if(hb)hb.onclick=()=>{if(hinted||done)return;hinted=true;useHint();fb.className='fb hint';fb.innerHTML='💡 '+hint;hb.disabled=true;};
+ const check=()=>{if(done)return;const v=parseFloat(inp.value);if(isNaN(v)){fb.className='fb bad';fb.innerHTML='Type a number first.';return;}
+  tries++;const ok=accept?accept(v):Math.abs(v-ans)<=tol+1e-9;
+  if(ok){done=true;inp.disabled=true;btn.disabled=true;if(hb)hb.disabled=true;SFX.correct();fb.className='fb good';fb.innerHTML='✅ Correct!'+(why?' '+why:'');record(sc,tries===1&&!hinted,label);setTimeout(()=>onOk&&onOk(v),900);}
+  else if(tries>=3){done=true;inp.disabled=true;btn.disabled=true;if(hb)hb.disabled=true;SFX.wrong();fb.className='fb bad';fb.innerHTML=`❌ The answer is <b>${ans} ${unit||''}</b>. ${why||''}`;record(sc,false,label);
+   const c=el('button',{class:'btn'},'Continue ➜');c.onclick=()=>{c.remove();onOk&&onOk(ans);};w.appendChild(el('div',{class:'row'})).appendChild(c);}
+  else{SFX.wrong();const m=wrongFb?wrongFb(v):null;if(m&&m.mis)misc(m.mis);fb.className='fb bad';fb.innerHTML='❌ '+((m&&m.t)||'Not quite – check your reading and try again.')+` <span class="tip">(try ${tries} of 3)</span>`;}};
+ btn.onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check();};setTimeout(()=>inp.focus({preventScroll:true}),50);return w;}
+function sequence(box,steps,done){let i=0;const next=()=>{if(i>=steps.length){done&&done();return;}const f=steps[i++];f(next);};next();}
+
+/* ============ pre-check & exit check (3 options, Emirates NT style) ============ */
+const MIS_BR='Changes only the first sign when removing a bracket with a minus in front';
+const MIS_1ST='Multiplies only the first term inside the bracket';
+const PRE=[
+ {sc:'SC1',q:'Simplify: <b>5x + 2x</b>',opts:[{t:'7x',ok:1},{t:'7x²',mis:'Adds the powers when collecting like terms'},{t:'10x',mis:'Multiplies instead of adding like terms'}]},
+ {sc:'SC1',q:'Which pair are <b>like terms</b>?',opts:[{t:'3ab and −ab',ok:1},{t:'2x and 2x²',mis:'Thinks x and x² are like terms'},{t:'4y and 4',mis:'Thinks a letter term and a number are like terms'}]},
+ {sc:'SC2',q:'Simplify: <b>(3x + 4) + (2x − 1)</b>',opts:[{t:'5x + 3',ok:1},{t:'5x + 5',mis:'Makes sign errors with negative numbers'},{t:'x + 3'}]},
+ {sc:'SC2',q:'Simplify: <b>(7a + 2) − (3a − 5)</b>',opts:[{t:'4a + 7',ok:1},{t:'4a − 3',mis:MIS_BR},{t:'10a − 3'}]},
+ {sc:'SC3',q:'Expand: <b>3(x + 4)</b>',opts:[{t:'3x + 12',ok:1},{t:'3x + 4',mis:MIS_1ST},{t:'x + 12'}]},
+ {sc:'SC4',q:'Expand: <b>(x + 2)(x + 5)</b>',opts:[{t:'x² + 7x + 10',ok:1},{t:'x² + 10',mis:'Forgets the middle terms when expanding double brackets'},{t:'x² + 7x + 7'}]}
+];
+const EXIT=[
+ {sc:'SC1',q:'Simplify: <b>4p − 6q − p + 2q</b>',opts:[{t:'3p − 4q',ok:1},{t:'5p − 8q',mis:'Makes sign errors with negative numbers'},{t:'3p − 8q',mis:'Makes sign errors with negative numbers'}]},
+ {sc:'SC2',q:'Simplify: <b>(5m − 3) − (2m − 7)</b>',opts:[{t:'3m + 4',ok:1},{t:'3m − 10',mis:MIS_BR},{t:'7m − 10'}]},
+ {sc:'SC2',q:'Add <b>2x² + 3x</b> and <b>x² − 5x</b>',opts:[{t:'3x² − 2x',ok:1},{t:'3x² + 8x',mis:'Makes sign errors with negative numbers'},{t:'x⁴ − 2x',mis:'Adds the powers when collecting like terms'}]},
+ {sc:'SC3',q:'Expand: <b>−4(2y − 3)</b>',opts:[{t:'−8y + 12',ok:1},{t:'−8y − 12',mis:'Makes sign errors when multiplying by a negative number'},{t:'8y − 12'}]},
+ {sc:'SC3',q:'Simplify: <b>5a × 2a²</b>',opts:[{t:'10a³',ok:1},{t:'7a³',mis:'Adds the numbers instead of multiplying them'},{t:'10a²',mis:'Forgets to add the powers when multiplying'}]},
+ {sc:'SC4',q:'Expand: <b>(x − 3)(x + 2)</b>',opts:[{t:'x² − x − 6',ok:1},{t:'x² + x − 6',mis:'Makes sign errors with negative numbers'},{t:'x² − 6',mis:'Forgets the middle terms when expanding double brackets'}]}
+];
+
+/* ============ SCREEN 0: start ============ */
+function screenStart(){
+ const c=el('div',{class:'card'});
+ c.innerHTML=`<h2>Welcome, scientist! 🔬</h2>
+ <p>Algebra uses <b>letters for numbers</b>. In this lab you will use <b>algebra tiles</b> to collect like terms, add and subtract expressions (watch the minus signs!), expand brackets with an <b>area model</b>, then try <b>timed exam questions</b> like the real Emirates NT entrance exam. <b>Each level unlocks only when the one before it is complete.</b></p>
+ <div class="grid"><div>
+  <label class="f" for="nm">Your full name</label><input type="text" id="nm" placeholder="e.g. Aisha Khan" autocomplete="off" value="${esc(S.name||'')}">
+  <label class="f" for="cl">Class</label><input type="text" id="cl" value="${esc(S.cls||'NT')}" autocomplete="off">
+  <div class="row"><button class="btn light" id="testSnd">🔈 Test sound</button><span class="tip">Use headphones if you can.</span></div>
+  <div class="row"><button class="btn green" id="go" disabled>Start ➜</button></div>
+ </div><div class="info">
+  <b>Learning objective:</b> I can simplify, add, subtract and multiply algebraic expressions accurately without a calculator.<br><br>
+  <b>Success criteria</b>
+  <ul class="tight"><li>${SCN.SC1}</li><li>${SCN.SC2}</li><li>${SCN.SC3}</li><li>${SCN.SC4}</li></ul>
+  <b>Your route:</b> Pre-check → 1 Like terms → 2 Add &amp; subtract → 3 Multiply &amp; expand → 4 Timed exam practice → Exit check → Reflect → Report card
+ </div></div>
+ <details class="tip"><summary>For teachers</summary>
+ <p>Every question and task is tagged to a success criterion. Only <b>first-attempt answers without a hint</b> count towards mastery; students can retry to learn. The pre-check (baseline) and exit check are 6-question tests with no feedback, so <b>progress = exit score − pre-check score</b>. Attainment is the mean mastery across the four success criteria: <b>75%+ Above expectations, 50–74% In line with expectations, below 50% Below expectations</b>. Levels are locked in order: a level must be completed before the next one opens, and a page refresh restarts the current level rather than skipping it. Answers are built with +/− buttons so no typing of algebra is needed; after three wrong tries the answer is shown and the item is scored as incorrect. Level 4 is timed (75 s per question, one try) like the real exam.</p></details>`;
+ main.appendChild(c);
+ const nm=$('#nm'),gob=$('#go');const chk=()=>gob.disabled=nm.value.trim().length<2;nm.oninput=chk;chk();
+ $('#testSnd').onclick=()=>{ac();SFX.shine();setTimeout(()=>speak('Sound is working. Get ready for algebra!'),600);};
+ gob.onclick=()=>{ac();const n=nm.value.trim(),cl=$('#cl').value.trim()||'—';S=freshState();S.name=n;S.cls=cl;S.start=Date.now();SFX.correct();go(1);};
+}
+
+/* ============ SCREENS 1 & 7: tests ============ */
+function screenTest(which){
+ const qs=which==='pre'?PRE:EXIT;let i=S[which].length;
+ const c=el('div',{class:'card'});
+ c.innerHTML=which==='pre'?`<h2>Pre-check: what do you already know?</h2><p class="lead">6 quick questions. There is no feedback yet – just do your best. This shows your starting point.</p><div id="tq"></div>`
+  :`<h2>Exit check: how much have you learnt?</h2><p class="lead">6 final questions. Compare with your pre-check to see your progress!</p><div id="tq"></div>`;
+ main.appendChild(c);
+ speak(which==='pre'?'Pre check. Answer six quick questions to show what you already know.':'Exit check. Six final questions to show your progress.');
+ function show(){if(i>=qs.length){SFX.correct();levelDone($('#tq'),which==='pre'?"Now start with like terms.":'Now reflect on your learning.');return;}
+  const q=qs[i];mcq($('#tq'),q,{mode:'test',title:`Question ${i+1} of ${qs.length}`,onDone:r=>{S[which].push({sc:q.sc,ok:r.ok,conf:r.conf,q:q.q.replace(/<[^>]+>/g,''),ans:r.ans});if(which==='exit'){record(q.sc,r.ok,'Exit check: '+q.q.replace(/<[^>]+>/g,''));if(!r.ok)misc(r.mis);}save();i++;show();}});}
+ show();
+}
+
+/* ============ layout helper ============ */
+function twoCol(){const g=el('div',{class:'grid wide'});const left=el('div',{class:'card wrapR'});const panel=el('div',{class:'card'});g.append(left,panel);main.appendChild(g);return {left,panel};}
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+/* ============ algebra helpers ============ */
+const SUP={'²':'²','³':'³'};
+function fmtPoly(terms,co){let s='';terms.forEach((t,i)=>{const c=co[i];if(!c)return;const a=Math.abs(c);const body=(t===''?String(a):(a===1?'':a)+t);s+=(s?(c<0?' − ':' + '):(c<0?'−':''))+body;});return s||'0';}
+/* coefficient builder: build the simplified answer with +/− buttons */
+function builder(box,{q,terms,target,sc,label,hint,why,onOk}){
+ const co=terms.map(()=>0);const w=el('div',{class:'mcq numq'});
+ w.innerHTML=`<div class="q">${q}</div><div class="bld">${terms.map((t,i)=>`<div class="cf"><div class="tip">${t===''?'number':t+' terms'}</div><div class="row" style="margin:0"><button class="btn light m" data-i="${i}">−</button><span class="cv" id="cv${i}">0</span><button class="btn light p" data-i="${i}">+</button></div></div>`).join('')}</div>
+ <div class="prev">Your answer: <b class="pv">0</b></div><div class="row"><button class="btn ck">✔ Check</button>${hint?'<button class="btn light hb">💡 Hint</button>':''}</div><div class="fb"></div>`;
+ box.appendChild(w);let tries=0,hinted=false,done=false;const fb=w.querySelector('.fb');
+ const upd=()=>{terms.forEach((t,i)=>w.querySelector('#cv'+i).textContent=co[i]);w.querySelector('.pv').textContent=fmtPoly(terms,co);};
+ w.querySelectorAll('.m,.p').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i;co[i]+=b.classList.contains('p')?1:-1;co[i]=clamp(co[i],-30,30);SFX.click();upd();});
+ const hb=w.querySelector('.hb');if(hb)hb.onclick=()=>{if(hinted||done)return;hinted=true;useHint();fb.className='fb hint';fb.innerHTML='💡 '+hint;hb.disabled=true;};
+ w.querySelector('.ck').onclick=()=>{if(done)return;tries++;const ok=co.every((c,i)=>c===target[i]);
+  const end=()=>{done=true;w.querySelectorAll('button').forEach(b=>b.disabled=true);};
+  if(ok){end();SFX.correct();fb.className='fb good';fb.innerHTML=`✅ Correct! <b>${fmtPoly(terms,target)}</b>. ${why||''}`;record(sc,tries===1&&!hinted,label);setTimeout(()=>onOk&&onOk(),1000);return;}
+  const bad=co.findIndex((c,i)=>c!==target[i]),sign=co.some((c,i)=>c!==target[i]&&c===-target[i]&&c!==0);
+  if(sign)misc('Makes sign errors with negative numbers');
+  if(tries>=3){end();SFX.wrong();fb.className='fb bad';fb.innerHTML=`❌ The answer is <b>${fmtPoly(terms,target)}</b>. ${why||''}`;record(sc,false,label);const c=el('button',{class:'btn'},'Continue ➜');c.onclick=()=>{c.remove();onOk&&onOk();};w.appendChild(el('div',{class:'row'})).appendChild(c);return;}
+  SFX.wrong();fb.className='fb bad';fb.innerHTML=`❌ Not yet. Check the <b>${terms[bad]===''?'number':terms[bad]}</b> terms${sign?' – look carefully at the signs (+ or −)':''}. <span class="tip">(try ${tries} of 3)</span>`;};
+ upd();return w;}
+/* algebra tiles */
+function tilesSvg(groups,opt={}){const svg=S_('svg',{viewBox:'0 0 760 220',class:'sim'});S_('rect',{width:760,height:220,fill:'#fff'},svg);
+ let x=16;const Y=40;
+ groups.forEach((g,gi)=>{if(g.label)T_(svg,x,22,g.label,{'font-size':14,'font-weight':700,fill:'#37474f'});
+  g.items.forEach(it=>{for(let k=0;k<Math.abs(it.c);k++){const neg=it.c<0;const col=neg?'#ef5350':({x2:'#1e88e5',x:'#43a047',y:'#8e24aa',a:'#43a047',b:'#8e24aa',1:'#fbc02d'}[it.t]);
+   const [w,h]=({x2:[56,56],x:[20,56],a:[20,56],y:[20,44],b:[20,44],1:[20,20]})[it.t];
+   const r=S_('rect',{x,y:Y+(56-h),width:w,height:h,rx:3,fill:col,stroke:'#263238','stroke-width':1.2,class:'tile','data-t':it.t,'data-neg':neg?1:0},svg);
+   T_(svg,x+w/2,Y+56+16,(neg?'−':'')+({x2:'x²',x:'x',a:'a',y:'y',b:'b',1:'1'})[it.t],{'text-anchor':'middle','font-size':11,fill:'#546e7a'});x+=w+6;}});
+  x+=26;if(gi<groups.length-1&&opt.ops)T_(svg,x-20,Y+36,opt.ops[gi],{'text-anchor':'middle','font-size':26,'font-weight':800,fill:'#c62828'});});
+ T_(svg,16,208,'Key: green = x (or a) · purple = y (or b) · blue = x² · yellow = 1 · red = negative',{'font-size':12,fill:'#546e7a'});return svg;}
+function sortTerms(box,{items,bins,sc,labelPre,onDone}){
+ const w=el('div');w.innerHTML=`<div class="tray pool"></div><div class="bins" style="grid-template-columns:repeat(${bins.length},1fr)">${bins.map(b=>`<div class="bin" data-b="${b[0]}"><h3>${b[1]}</h3></div>`).join('')}</div><div class="msg"></div>`;box.appendChild(w);
+ const pool=w.querySelector('.pool'),msg=w.querySelector('.msg');let sel=null,left=items.length;const tr={};
+ const drop=(ch,b)=>{const it=items.find(x=>x[0]===ch.dataset.n);tr[it[0]]=(tr[it[0]]||0)+1;
+  if(b===it[1]){SFX.snap();ch.classList.remove('sel');ch.classList.add('ok');w.querySelector(`.bin[data-b="${b}"]`).appendChild(ch);record(sc,tr[it[0]]===1,labelPre+it[0]);msg.className='msg good';msg.innerHTML='✅ '+it[2];left--;}
+  else{SFX.wrong();if(it[3])misc(it[3]);ch.classList.remove('sel');
+   if(tr[it[0]]>=2){ch.classList.add('ok');w.querySelector(`.bin[data-b="${it[1]}"]`).appendChild(ch);record(sc,false,labelPre+it[0]);msg.className='msg bad';msg.innerHTML='❌ '+it[2]+' I have put it in the right box.';left--;}
+   else{msg.className='msg bad';msg.innerHTML='❌ Not quite – look at the letter AND the power. Try again.';}}
+  if(!left)setTimeout(onDone,700);};
+ shuffle(items).forEach(([n])=>{const ch=el('span',{class:'vchip','data-n':n},n);pool.appendChild(ch);
+  ch.addEventListener('pointerdown',e=>{if(ch.classList.contains('ok'))return;e.preventDefault();const x0=e.clientX,y0=e.clientY;let gh=null;
+   const mv=ev=>{if(!gh&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){gh=ch.cloneNode(true);gh.style.cssText='position:fixed;pointer-events:none;z-index:100;transform:translate(-50%,-50%)';document.body.appendChild(gh);SFX.pick();}if(gh){gh.style.left=ev.clientX+'px';gh.style.top=ev.clientY+'px';}};
+   const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
+    if(gh){gh.remove();const b=[...w.querySelectorAll('.bin')].find(bn=>{const r=bn.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;});if(b)drop(ch,b.dataset.b);}
+    else{w.querySelectorAll('.vchip').forEach(x=>x.classList.remove('sel'));sel=ch;ch.classList.add('sel');SFX.click();}};
+   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});});
+ w.querySelectorAll('.bin').forEach(b=>b.addEventListener('click',e=>{if(sel&&!sel.classList.contains('ok')&&!e.target.closest('.vchip')){const s=sel;sel=null;drop(s,b.dataset.b);}}));}
+
+/* ============ SCREEN 2: like terms ============ */
+function screenLike(){
+ const {left,panel}=twoCol();
+ left.innerHTML='<h3 style="margin-top:0">Algebra tiles</h3><div id="tl"></div><div class="info" id="note">Each tile stands for a term. <b>Like terms</b> have the <b>same letter with the same power</b> – only like terms can be added together.</div>';
+ panel.innerHTML=`<h2>Level 1: Like terms</h2><div id="k"></div>`;
+ speak('Level 1. Like terms. Terms are alike only when they have the same letter and the same power.');
+ const box=$('#k');
+ $('#tl').appendChild(tilesSvg([{label:'3x + 2y + 5x − y + 4',items:[{t:'x',c:3},{t:'y',c:2},{t:'x',c:5},{t:'y',c:-1},{t:1,c:4}]}]));
+ sequence(box,[
+  next=>{box.appendChild(el('div',{class:'q'},'Step 1: Sort each term into the correct box (drag, or tap then tap a box).'));
+   sortTerms(box,{items:[['4x','x','4x is an x term.'],['−3y','y','−3y is a y term – the minus sign stays with it.'],['7','n','7 is a number (constant).',"Thinks a letter term and a number are like terms"],['2x²','x2','2x² has x SQUARED, so it is not like x.','Thinks x and x² are like terms'],['−x','x','−x means −1x, an x term.'],['5y','y','5y is a y term.'],['−2','n','−2 is a number.'],['−4x²','x2','−4x² is an x² term.','Thinks x and x² are like terms']],
+    bins:[['x2','x² terms'],['x','x terms'],['y','y terms'],['n','numbers']],sc:'SC1',labelPre:'Sort term: ',onDone:next});},
+  next=>builder(box,{q:'Step 2: Look at the tiles. Simplify <b>3x + 2y + 5x − y + 4</b>.',terms:['x','y',''],target:[8,1,4],sc:'SC1',label:'Simplify 3x + 2y + 5x − y + 4',hint:'Count the green x tiles (3 + 5), then the purple y tiles (2 − 1), then the yellow numbers.',why:'3x + 5x = 8x, 2y − y = y, and 4 stays.',onOk:next}),
+  next=>{$('#tl').innerHTML='';$('#tl').appendChild(tilesSvg([{label:'5a − 2b + 3 − 2a + 4b − 7',items:[{t:'a',c:5},{t:'b',c:-2},{t:1,c:3},{t:'a',c:-2},{t:'b',c:4},{t:1,c:-7}]}]));
+   builder(box,{q:'Step 3: Simplify <b>5a − 2b + 3 − 2a + 4b − 7</b>.',terms:['a','b',''],target:[3,2,-4],sc:'SC1',label:'Simplify 5a − 2b + 3 − 2a + 4b − 7',hint:'Each sign belongs to the term AFTER it. a: 5 − 2. b: −2 + 4. numbers: 3 − 7.',why:'5a − 2a = 3a, −2b + 4b = 2b, 3 − 7 = −4.',onOk:next});},
+  next=>quizSeq(box,[
+   {sc:'SC1',q:'Which pair are like terms?',hint:'Same letters, same powers – the order of the letters does not matter.',opts:[{t:'4xy and −2yx',ok:1},{t:'3x and 3x²',mis:'Thinks x and x² are like terms',fb:'x and x² have different powers.'},{t:'5x and 5y',fb:'Different letters – not like terms.'}]},
+   {sc:'SC1',q:'Simplify: <b>6m − 2n − 4m + 5n</b>',hint:'Group the m terms, then the n terms.',opts:[{t:'2m + 3n',ok:1},{t:'10m + 3n',mis:'Makes sign errors with negative numbers',fb:'6m − 4m = 2m (subtract, because of the minus sign).'},{t:'2m − 7n',mis:'Makes sign errors with negative numbers',fb:'−2n + 5n = +3n.'}]}],{title:'Check your understanding',labelPre:'Like terms quiz: ',onAll:next})
+ ],()=>levelDone(box,'You can collect like terms.'));
+}
+
+/* ============ SCREEN 3: add & subtract ============ */
+function screenAddSub(){
+ const {left,panel}=twoCol();
+ left.innerHTML='<h3 style="margin-top:0">Algebra tiles</h3><div id="tl"></div><div class="row"><button class="btn" id="comb">➕ Combine the tiles</button></div><div class="info">A positive tile and a matching negative tile make a <b>zero pair</b> – they cancel out.</div>';
+ panel.innerHTML=`<h2>Level 2: Adding &amp; subtracting expressions</h2><div id="k"></div>`;
+ speak('Level 2. Adding and subtracting expressions. Watch out for the minus sign in front of a bracket.');
+ const box=$('#k');
+ const g1=[{label:'(3x + 2)',items:[{t:'x',c:3},{t:1,c:2}]},{label:'(x − 5)',items:[{t:'x',c:1},{t:1,c:-5}]}];
+ $('#tl').appendChild(tilesSvg(g1,{ops:['+']}));
+ $('#comb').onclick=()=>{$('#comb').disabled=true;SFX.shine();$('#tl').innerHTML='';$('#tl').appendChild(tilesSvg([{label:'Combined: 4 x-tiles, +2 and −5 units → 2 zero pairs cancel',items:[{t:'x',c:4},{t:1,c:-3}]}]));};
+ sequence(box,[
+  next=>builder(box,{q:'Step 1: Press <b>Combine the tiles</b>, then simplify <b>(3x + 2) + (x − 5)</b>.',terms:['x',''],target:[4,-3],sc:'SC2',label:'Add (3x + 2) + (x − 5)',hint:'Adding brackets: just remove them and collect like terms. 3x + x, then 2 − 5.',why:'3x + x = 4x and 2 − 5 = −3.',onOk:next}),
+  next=>{$('#comb').style.display='none';$('#tl').innerHTML='';$('#tl').appendChild(tilesSvg([{label:'(5x + 3y)',items:[{t:'x',c:5},{t:'y',c:3}]},{label:'(2x − 4y)',items:[{t:'x',c:2},{t:'y',c:-4}]}],{ops:['−']}));
+   const w=el('div',{class:'mcq'});w.innerHTML=`<div class="q">Step 2: <b>(5x + 3y) − (2x − 4y)</b>. A minus in front of a bracket changes the sign of <b>every</b> term inside. Tap each term in the second bracket to change its sign.</div>
+    <div class="row">5x + 3y &nbsp;<b>−</b>&nbsp; ( <span class="vchip flip" data-v="2">+2x</span> <span class="vchip flip" data-v="-4">−4y</span> )</div><div class="row"><button class="btn sd">✔ Signs done</button></div><div class="fb"></div>`;box.appendChild(w);
+   let tries=0;w.querySelectorAll('.flip').forEach(c=>c.onclick=()=>{if(w.dataset.done)return;c.dataset.v=-c.dataset.v;const v=+c.dataset.v;c.textContent=(v>0?'+':'−')+Math.abs(v)+(c===w.querySelectorAll('.flip')[0]?'x':'y');c.classList.toggle('sel');SFX.click();});
+   w.querySelector('.sd').onclick=()=>{tries++;const f=w.querySelectorAll('.flip');const ok=+f[0].dataset.v===-2&&+f[1].dataset.v===4;const fb=w.querySelector('.fb');
+    if(ok){w.dataset.done=1;SFX.correct();fb.className='fb good';fb.innerHTML='✅ −(2x − 4y) = <b>−2x + 4y</b>. Both signs changed.';record('SC2',tries===1,'Remove a bracket with a minus in front');w.querySelector('.sd').disabled=true;setTimeout(next,900);}
+    else{SFX.wrong();if(+f[0].dataset.v===-2||+f[1].dataset.v===4)misc(MIS_BR);
+     if(tries>=3){w.dataset.done=1;fb.className='fb bad';fb.innerHTML='❌ Both signs must change: −(2x − 4y) = <b>−2x + 4y</b>.';record('SC2',false,'Remove a bracket with a minus in front');setTimeout(next,1500);}
+     else{fb.className='fb bad';fb.innerHTML=`❌ Change the sign of <b>every</b> term in the bracket. <span class="tip">(try ${tries} of 3)</span>`;}}};},
+  next=>builder(box,{q:'Step 3: Now simplify <b>5x + 3y − 2x + 4y</b>.',terms:['x','y'],target:[3,7],sc:'SC2',label:'Subtract (5x + 3y) − (2x − 4y)',hint:'5x − 2x, then 3y + 4y.',why:'5x − 2x = 3x and 3y + 4y = 7y.',onOk:next}),
+  next=>builder(box,{q:'Step 4: Simplify <b>(4a − b + 6) − (a + 3b − 2)</b>.',terms:['a','b',''],target:[3,-4,8],sc:'SC2',label:'Subtract (4a − b + 6) − (a + 3b − 2)',hint:'First change every sign in the second bracket: −a − 3b + 2.',why:'4a − a = 3a, −b − 3b = −4b, 6 + 2 = 8.',onOk:next}),
+  next=>quizSeq(box,[{sc:'SC2',q:'Subtract <b>2x − 3</b> from <b>5x + 1</b>.',hint:'"Subtract A from B" means B − A.',opts:[{t:'3x + 4',ok:1},{t:'3x − 2',mis:MIS_BR,fb:'−(2x − 3) = −2x + 3, so 1 + 3 = 4.'},{t:'−3x − 4',fb:'Subtract FROM 5x + 1: start with 5x + 1.'}]}],{title:'Check your understanding',labelPre:'Add/subtract quiz: ',onAll:next})
+ ],()=>levelDone(box,'You can add and subtract algebraic expressions.'));
+}
+
+/* ============ SCREEN 4: multiply & expand ============ */
+function screenMultiply(){
+ const {left,panel}=twoCol();
+ left.innerHTML='<h3 style="margin-top:0">Area model</h3><div id="am"></div><div class="info">Multiply <b>every</b> term inside the bracket by the term outside. An <b>area model</b> helps: each box = row term × column term.</div>';
+ panel.innerHTML=`<h2>Level 3: Multiplying &amp; expanding brackets</h2><div id="k"></div>`;
+ speak('Level 3. Multiplying terms and expanding brackets.');
+ const box=$('#k');
+ function grid(rows,cols,cells,hi){const svg=S_('svg',{viewBox:'0 0 520 300',class:'sim'});S_('rect',{width:520,height:300,fill:'#fff'},svg);
+  const X0=90,Y0=60,W=(430-20)/cols.length,Hh=(230)/rows.length;
+  cols.forEach((c,j)=>T_(svg,X0+W*j+W/2,44,c,{'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#1565c0'}));
+  rows.forEach((r,i)=>{T_(svg,60,Y0+Hh*i+Hh/2+7,r,{'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#c62828'});
+   cols.forEach((c,j)=>{const k=i*cols.length+j;S_('rect',{x:X0+W*j,y:Y0+Hh*i,width:W-6,height:Hh-6,rx:8,fill:k===hi?'#fff8e1':'#f3f6fb',stroke:k===hi?'#f9a825':'#cfd8dc','stroke-width':k===hi?3:1.5},svg);
+    T_(svg,X0+W*j+(W-6)/2,Y0+Hh*i+(Hh-6)/2+8,cells[k]||'?',{'text-anchor':'middle','font-size':22,'font-weight':700,fill:cells[k]?'#1d2433':'#b0bec5'});});});
+  $('#am').innerHTML='';$('#am').appendChild(svg);}
+ function fillGrid(rows,cols,ans,opts,label,next){const cells=ans.map(()=>null);let k=0;const w=el('div',{class:'mcq'});box.appendChild(w);
+  const ask=()=>{grid(rows,cols,cells,k);if(k>=ans.length){w.innerHTML='';next();return;}
+   const r=rows[Math.floor(k/cols.length)],c=cols[k%cols.length];
+   mcq(w,{sc:'SC3',q:`Box ${k+1}: <b>${r} × ${c}</b> = ?`,hint:'Multiply the numbers, then the letters. x × x = x².',opts:opts[k].map((o,i)=>i===0?{t:o[0],ok:1}:{t:o[0],mis:o[1]||null,fb:o[2]||null})},{title:'Fill the area model',label:label+' box '+(k+1),onDone:()=>{cells[k]=ans[k];k++;ask();}});};ask();}
+ sequence(box,[
+  next=>quizSeq(box,[
+   {sc:'SC3',q:'Simplify: <b>3x × 4x</b>',hint:'3 × 4 = 12, and x × x = x².',opts:[{t:'12x²',ok:1},{t:'7x²',mis:'Adds the numbers instead of multiplying them',fb:'Multiply the numbers: 3 × 4 = 12.'},{t:'12x',mis:'Thinks x × x = x',fb:'x × x = x², not x.'}]},
+   {sc:'SC3',q:'Simplify: <b>2a × 5b</b>',hint:'Multiply the numbers, then write the letters together.',opts:[{t:'10ab',ok:1},{t:'7ab',mis:'Adds the numbers instead of multiplying them',fb:'2 × 5 = 10.'},{t:'10a + b',fb:'Letters multiplied together are written side by side: ab.'}]},
+   {sc:'SC3',q:'Simplify: <b>x² × x³</b>',hint:'When multiplying, ADD the powers.',opts:[{t:'x⁵',ok:1},{t:'x⁶',mis:'Multiplies the powers instead of adding them',fb:'x² × x³ = x·x·x·x·x = x⁵.'},{t:'2x⁵',fb:'There is no number 2 – the coefficient is 1.'}]}],{title:'Multiplying terms',labelPre:'Multiply: ',onAll:next}),
+  next=>{grid(['3'],['2x','5'],[null,null],-1);builder(box,{q:'Expand <b>3(2x + 5)</b>. The area model has 3 on the side and 2x, 5 on top.',terms:['x',''],target:[6,15],sc:'SC3',label:'Expand 3(2x + 5)',hint:'3 × 2x = 6x and 3 × 5 = 15.',why:'Both terms in the bracket are multiplied by 3.',onOk:()=>{grid(['3'],['2x','5'],['6x','15'],-1);next();}});},
+  next=>{grid(['−2'],['3x','−4'],[null,null],-1);builder(box,{q:'Expand <b>−2(3x − 4)</b>.',terms:['x',''],target:[-6,8],sc:'SC3',label:'Expand −2(3x − 4)',hint:'−2 × 3x = −6x. −2 × −4 = +8 (negative × negative = positive).',why:'A negative times a negative gives a positive.',onOk:()=>{grid(['−2'],['3x','−4'],['−6x','+8'],-1);next();}});},
+  next=>{box.appendChild(el('div',{class:'q'},'Double brackets: <b>(x + 3)(x + 2)</b>. Fill each box of the area model.'));
+   fillGrid(['x','+3'],['x','+2'],['x²','+2x','+3x','+6'],[[['x²'],['2x','Thinks x × x = 2x','x × x = x² (x squared), not 2x.'],['x','Thinks x × x = x','x × x = x².']],[['+2x'],['+2',null,'Do not forget the x: x × 2 = 2x.'],['+x²',null,'x × 2 = 2x.']],[['+3x'],['+3',null,'3 × x = 3x.'],['+6x',null,'3 × x = 3x.']],[['+6'],['+5','Adds the numbers instead of multiplying them','3 × 2 = 6, not 3 + 2.'],['+32',null,'3 × 2 = 6.']]],'(x + 3)(x + 2)',next);},
+  next=>builder(box,{q:'Now collect the four boxes: x² + 2x + 3x + 6 = ?',terms:['x²','x',''],target:[1,5,6],sc:'SC3',label:'Expand (x + 3)(x + 2)',hint:'2x + 3x = 5x.',why:'(x + 3)(x + 2) = x² + 5x + 6.',onOk:next}),
+  next=>{grid(['x','−4'],['x','+1'],[null,null,null,null],-1);builder(box,{q:'Expand <b>(x − 4)(x + 1)</b> on your own.',terms:['x²','x',''],target:[1,-3,-4],sc:'SC3',label:'Expand (x − 4)(x + 1)',hint:'Boxes: x × x = x², x × 1 = x, −4 × x = −4x, −4 × 1 = −4. Then x − 4x = −3x.',why:'x² + x − 4x − 4 = x² − 3x − 4.',onOk:()=>{grid(['x','−4'],['x','+1'],['x²','+x','−4x','−4'],-1);next();}});}
+ ],()=>levelDone(box,'You can multiply terms and expand brackets.'));
+}
+
+/* ============ SCREEN 5: exam practice (timed, one try) ============ */
+const EXAMQ=[
+ ['Simplify: 7x − 3x + 2x',['6x','4x','12x'],'7 − 3 + 2 = 6, so 6x.',null],
+ ['Simplify: 3a + 2b − a + 5b',['2a + 7b','4a + 7b','2a + 3b'],'3a − a = 2a; 2b + 5b = 7b.','Makes sign errors with negative numbers'],
+ ['Simplify: (2x + 5) + (3x − 1)',['5x + 4','5x + 6','6x + 4'],'2x + 3x = 5x; 5 − 1 = 4.','Makes sign errors with negative numbers'],
+ ['Simplify: (6y − 2) − (2y + 3)',['4y − 5','4y + 1','8y − 5'],'−(2y + 3) = −2y − 3, so 6y − 2y = 4y and −2 − 3 = −5.',MIS_BR],
+ ['Simplify: 4 × 3p',['12p','7p','43p'],'4 × 3 = 12.','Adds the numbers instead of multiplying them'],
+ ['Expand: 2x(x + 3)',['2x² + 6x','2x² + 3','3x² + 6x'],'2x × x = 2x² and 2x × 3 = 6x.',MIS_1ST],
+ ['Expand: (x + 1)(x + 4)',['x² + 5x + 4','x² + 4','x² + 4x + 5'],'x² + 4x + x + 4 = x² + 5x + 4.','Forgets the middle terms when expanding double brackets'],
+ ['If x = 3, find the value of 2x² − x',['15','33','9'],'2 × 3² − 3 = 2 × 9 − 3 = 15 (square first, then multiply).','Multiplies before squaring (order of operations)']];
+function screenExam(){
+ const c=el('div',{class:'card'});c.innerHTML=`<h2>Level 4: Exam practice <span class="tip">(Emirates NT style)</span></h2>
+  <div class="info">8 questions · <b>3 options</b> · <b>no calculator</b> · about <b>75 seconds</b> each (the real exam is 40 questions in 50 minutes). <b>One try only</b> – just like the real exam.</div><div class="row"><button class="btn green" id="go2">▶ Start the timer</button></div><div id="ex"></div>`;
+ main.appendChild(c);speak('Level 4. Exam practice. Eight questions, one try each, no calculator.');
+ $('#go2').onclick=()=>{$('#go2').remove();run();};
+ function run(){let i=0,score=0,tmr=null;const box=$('#ex');const t0=Date.now();onClean(()=>clearInterval(tmr));
+  const show=()=>{clearInterval(tmr);if(i>=EXAMQ.length){Object.assign(lvData(),{exam:score,examTime:Math.round((Date.now()-t0)/1000)});save();box.innerHTML=`<div class="complete">🏁 You scored <b>${score} / ${EXAMQ.length}</b> in ${fmtT((Date.now()-t0)/1000)}.</div>`;levelDone(box,'Now prove what you have learnt in the exit check.');return;}
+   const [q,o,why,mis]=EXAMQ[i];const opts=shuffle(o.map((t,k)=>({t,ok:k===0})));let left=75,done=false;
+   box.innerHTML=`<div class="mcq"><div class="tip">Question ${i+1} of ${EXAMQ.length} · ⏱ <b id="tl2">75</b> s</div><div class="bar" style="margin:6px 0"><i id="tb" style="width:100%;background:#1565c0"></i></div><div class="q">${q}</div><div class="opts">${opts.map((x,k)=>`<button class="opt" data-k="${k}"><b>${'abc'[k]}</b>${x.t}</button>`).join('')}</div><div class="fb"></div><div class="row nx"></div></div>`;
+   const fin=(k)=>{if(done)return;done=true;clearInterval(tmr);const ok=k!=null&&opts[k].ok;if(ok)score++;else if(mis)misc(mis);record('SC4',ok,'Exam practice: '+q);
+    box.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(opts[j].ok)b.classList.add('right');else if(j===k)b.classList.add('wrong');});
+    const fb=box.querySelector('.fb');fb.className='fb '+(ok?'good':'bad');fb.innerHTML=(ok?'✅ Correct! ':k==null?'⏱ Time up! ':'❌ ')+why;ok?SFX.correct():SFX.wrong();
+    const nb=el('button',{class:'btn'},i<EXAMQ.length-1?'Next ➜':'Finish ✅');nb.onclick=()=>{i++;show();};box.querySelector('.nx').appendChild(nb);};
+   box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>fin(+b.dataset.k));
+   tmr=setInterval(()=>{left--;const e=$('#tl2');if(!e){clearInterval(tmr);return;}e.textContent=left;$('#tb').style.width=(left/75*100)+'%';if(left<=15)$('#tb').style.background='#c62828';if(left<=0)fin(null);},1000);};
+  show();}
+}
+function SUMX(){const d=S.lv[5]||{};return d.exam!=null?`In timed exam practice they scored ${d.exam}/8 in ${fmtT(d.examTime)}.`:'';}
+
+/* ============ SCREEN 8: reflect ============ */
+function screenReflect(){
+ const c=el('div',{class:'card'});c.innerHTML=`<h2>Reflect: how far can I say…</h2><p class="lead">Be honest! Red = not yet, Amber = partly, Green = confident.</p><div id="rf"></div><div class="row"><button class="btn green" id="toRep" disabled>See my report card ➜</button></div>`;
+ main.appendChild(c);speak('Reflect. For each success criterion, choose red, amber or green.');
+ const rf=$('#rf');Object.keys(SCN).forEach(sc=>{const d=el('div',{},`<div><b>${SCN[sc]}</b></div>`);const r=el('div',{class:'rag'});
+  [['R','r','🔴 Not yet'],['A','a','🟠 Partly'],['G','g','🟢 Confident']].forEach(([v,cl,t])=>{const b=el('button',{class:cl},t);b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');S.refl[sc]=v;save();SFX.click();$('#toRep').disabled=Object.keys(S.refl).length<4;};r.appendChild(b);});
+  d.appendChild(r);rf.appendChild(d);});
+ $('#toRep').onclick=()=>{S.end=Date.now();S.lv[7]={done:true};save();SFX.fanfare();go(8);};
+}
+
+const REPORT_TITLE="EMIRATES NT EXAM – ALGEBRAIC EXPRESSIONS REPORT",TOPIC_NAME="Algebraic expressions: add, subtract, multiply",FILE_TAG="Algebra",HUB_LINK="index.html#/emirates/maths",EXTENSION="Expand and simplify (2x + 3)(x − 4) − (x + 1)² and check your answer by substituting x = 2.";
+const NEXT={"SC1": "Practise sorting terms: circle x terms in one colour, y terms in another and numbers in a third, then add each group.", "SC2": "Before subtracting a bracket, rewrite it with every sign changed: −(a − b + c) = −a + b − c.", "SC3": "Use the area model (grid) for every bracket: multiply each row term by each column term, then collect like terms.", "SC4": "Do 10 timed questions a day (75 s each, no calculator) and check every mistake."};
+const LVROWS=[[2, "Level 1 – Like terms"], [3, "Level 2 – Add & subtract"], [4, "Level 3 – Multiply & expand"], [5, "Level 4 – Exam practice"]];
+
+/* ============ report ============ */
+const BANDS={above:75,inline:50};
+function band(p){return p>=BANDS.above?['above','Above expectations']:p>=BANDS.inline?['inline','In line with expectations']:['below','Below expectations'];}
+function screenReport(){
+ const sc={};Object.keys(SCN).forEach(k=>{const it=S.items.filter(i=>i.sc===k),c=it.filter(i=>i.correct).length;sc[k]={n:it.length,c,p:it.length?Math.round(100*c/it.length):0};});
+ const overall=Math.round(Object.values(sc).reduce((a,b)=>a+b.p,0)/4),[bc,bt]=band(overall);
+ const pre=S.pre.filter(x=>x.ok).length,ex=S.exit.filter(x=>x.ok).length,gain=ex-pre,NQ=PRE.length;
+ const prog=(pre===NQ&&ex===NQ)?'Secure – already knew this; ready for extension':gain>=3?'Significant progress':gain===2?'Good progress':gain===1?'Some progress':(pre>=NQ-1&&ex>=NQ-1)?'Secure – maintained a high score':'Limited progress – needs review';
+ const overconf=S.exit.filter(x=>x.conf==='sure'&&!x.ok).length,underconf=S.exit.filter(x=>x.conf!=='sure'&&x.ok).length;
+ const mins=Math.max(1,Math.round(((S.end||Date.now())-S.start)/60000));
+ const colr=p=>p>=75?'#2e7d32':p>=50?'#1565c0':'#c62828';
+ const lvFirst=i=>{const it=S.items.filter(x=>x.lv===i);return [it.filter(x=>x.correct).length,it.length];};
+ const rows=Object.keys(SCN).map(k=>{const r=S.refl[k],p=sc[k].p;let note='';if(r==='G'&&p<50)note='You felt confident, but your answers show this needs more work.';else if(r==='R'&&p>=75)note='You are doing better than you think!';
+  return `<tr><td><b>${SCS[k]}</b><div class="tip">${SCN[k]}</div></td><td style="min-width:120px"><div class="bar"><i style="width:${p}%;background:${colr(p)}"></i></div><b>${p}%</b> <span class="tip">(${sc[k].c}/${sc[k].n})</span> <span class="band ${band(p)[0]}">${band(p)[1]}</span></td><td><span class="pill ${r}">${r==='R'?'Red':r==='A'?'Amber':'Green'}</span><div class="tip">${note}</div></td></tr>`;}).join('');
+ const weak=Object.keys(sc).filter(k=>sc[k].p<75),strong=Object.keys(sc).filter(k=>sc[k].p>=75);
+ const mis=[...new Set(S.mis.map(x=>x.m))];const nm=esc(S.name);
+ let sum=`${nm} is working <b>${bt.toLowerCase()}</b> for this topic (overall mastery ${overall}%). They scored ${pre}/${NQ} in the pre-check and ${ex}/${NQ} in the exit check (${gain>0?'+':''}${gain}). `;
+ sum+=LVROWS.map(([i,n])=>{const [c,t]=lvFirst(i);return `${n.replace(/^Level \d – /,'')}: ${c}/${t} first time`;}).join('; ')+'. ';
+ const ext=typeof SUMX==='function'?SUMX():'';if(ext)sum+=ext+' ';
+ if(strong.length)sum+=`Strongest area${strong.length>1?'s':''}: ${strong.map(k=>SCS[k].toLowerCase()).join(', ')}. `;
+ if(mis.length)sum+=`Misconception${mis.length>1?'s':''} to address: ${mis.slice(0,2).map(m=>m.charAt(0).toLowerCase()+m.slice(1)).join('; ')}. `;
+ sum+=weak.length?`Further practice is recommended for ${weak.map(k=>SCS[k].toLowerCase()).join(' and ')}.`:'All success criteria are secure – ready for an extension task.';
+ const c=el('div',{class:'card',id:'report'});
+ c.innerHTML=`<h2>📋 ${REPORT_TITLE}</h2>
+ <div class="rhead"><span><b>Name:</b> ${nm}</span><span><b>Class:</b> ${esc(S.cls)}</span><span><b>Date:</b> ${new Date().toLocaleDateString('en-GB')}</span><span><b>Topic:</b> ${TOPIC_NAME}</span><span><b>Time taken:</b> ${mins} min</span></div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Overall attainment</div><div class="v" style="color:${colr(overall)}">${overall}%</div><span class="band ${bc}">${bt}</span></div>
+  <div class="kpi"><div class="l">Pre-check (baseline)</div><div class="v">${pre}/${NQ}</div></div>
+  <div class="kpi"><div class="l">Exit check</div><div class="v">${ex}/${NQ}</div></div>
+  <div class="kpi"><div class="l">Progress</div><div class="v" style="color:${gain>0?'#2e7d32':gain<0?'#c62828':'#1d2433'}">${gain>0?'+':''}${gain}</div><div class="l">${prog}</div></div>
+  <div class="kpi"><div class="l">Hints used</div><div class="v">${S.hints.length}</div><div class="l">fewer hints = more independent</div></div></div>
+ <h3>Mission performance</h3>
+ <table class="sc"><tr><th>Level</th><th>Correct first time</th><th>Status</th></tr>${LVROWS.map(([i,n])=>{const [a,b]=lvFirst(i);const d=typeof LVDETAIL==='function'?LVDETAIL(i):'';return `<tr><td><b>${n}</b></td><td>${a} / ${b} items${d?`<div class="tip">${d}</div>`:''}</td><td>✅ Complete</td></tr>`;}).join('')}</table>
+ <h3>Success criteria – attainment vs self-assessment</h3>
+ <table class="sc"><tr><th>Success criterion</th><th>Mastery (first try)</th><th>My rating</th></tr>${rows}</table>
+ <h3>Misconceptions to fix</h3>${mis.length?`<ul class="tight">${mis.map(m=>`<li>${m}</li>`).join('')}</ul>`:'<p>None detected – excellent! 🎉</p>'}
+ <h3>Confidence check (exit)</h3><p>Sure but wrong: <b>${overconf}</b> · Correct but unsure: <b>${underconf}</b></p>
+ <h3>Strengths</h3>${strong.length?`<ul class="tight">${strong.map(k=>`<li><b>${SCS[k]}:</b> ${SCN[k].replace('I can','Can')}</li>`).join('')}</ul>`:'<p>Keep going – every success criterion is still developing.</p>'}
+ <h3>My next steps</h3>${weak.length?`<ul class="tight">${weak.map(k=>`<li><b>${SCS[k]}:</b> ${NEXT[k]}</li>`).join('')}</ul>`:`<p>All success criteria secure. Extension: <i>${EXTENSION}</i></p>`}
+ <h3>Teacher summary</h3><div class="info">${sum}</div>
+ <details><summary>Question-by-question detail (for teacher)</summary><table class="sc"><tr><th>Item</th><th>SC</th><th>First try</th></tr>
+  ${S.pre.map((x,i)=>`<tr><td>Pre-check ${i+1}: ${x.q} <span class="tip">(${x.conf})</span></td><td>${x.sc}</td><td>${x.ok?'✅':'❌'}</td></tr>`).join('')}
+  ${S.items.map(x=>`<tr><td>${x.label}</td><td>${x.sc}</td><td>${x.correct?'✅':'❌'}</td></tr>`).join('')}</table></details>
+ <p class="tip">Attainment bands: 75%+ Above · 50–74% In line · below 50% Below expectations. Mastery counts first-attempt answers without hints. Progress = exit check − pre-check.</p>
+ <div class="row noprint"><button class="btn" id="pr">🖨️ Print / Save as PDF</button><button class="btn green" id="dl">⬇️ Download report</button><button class="btn light" id="again">↺ Start again</button></div>`;
+ main.appendChild(c);
+ speak(`Well done ${S.name}. Your overall attainment is ${overall} percent, ${bt}. You improved from ${pre} to ${ex} out of ${NQ}.`);
+ $('#pr').onclick=()=>window.print();
+ $('#dl').onclick=()=>{const css=document.querySelector('style').textContent;const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Report – ${esc(S.name)}</title><style>${css}</style></head><body><main>${c.outerHTML}</main></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=`${FILE_TAG}_Report_${S.cls}_${S.name}`.replace(/[^\w\-]+/g,'_')+'.html';document.body.appendChild(a);a.click();a.remove();};
+ $('#again').onclick=()=>modal('↺ Start again?','This clears this student\'s results so a new student can begin.','Start again',()=>{S=freshState();save();go(0);});
+}
+
+/* ============ boot ============ */
+$('#tHub').onclick=()=>{location.href=HUB_LINK;};
+if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}}
+const SCREENS=[screenStart,()=>screenTest('pre'),screenLike,screenAddSub,screenMultiply,screenExam,()=>screenTest('exit'),screenReflect,screenReport];
+(function boot(){const i=S.stage|0;
+ if(i>=1&&i<=7&&!(S.lv[i]&&S.lv[i].done))restartLevel(i);
+ else if(i>=1&&i<=7&&S.lv[i]&&S.lv[i].done)go(i+1);
+ else go(i>=0&&i<=8?i:0);})();
+</script>
+</body>
+</html>
