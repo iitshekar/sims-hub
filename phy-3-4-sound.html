@@ -1,598 +1,110 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sound – IGCSE Physics Simulation</title>
-<style>
-:root{--bg:#f3f6fb;--card:#fff;--ink:#1d2433;--muted:#5b6475;--brand:#c62828;--accent:#1565c0;--ok:#2e7d32;--bad:#c62828;--warn:#e67e00;--line:#dde3ec}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
-svg text{font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
-header{background:#fff;border-bottom:4px solid var(--brand);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;z-index:30}
-header h1{font-size:1.15rem;margin:0}
-header .sub{font-size:.8rem;color:var(--muted)}
-.toggles{display:flex;gap:6px;flex-wrap:wrap}
-.toggles button{border:1px solid var(--line);background:#f7f9fc;border-radius:99px;padding:6px 12px;font-size:.85rem;cursor:pointer}
-.toggles button.off{opacity:.55;text-decoration:line-through}
-#steps{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:29}
-#steps span{font-size:.75rem;padding:4px 10px;border-radius:99px;background:#eef1f6;color:var(--muted)}
-#steps span.done{background:#e3f2e5;color:var(--ok)}
-#steps span.now{background:var(--brand);color:#fff;font-weight:600}
-main{max-width:1180px;margin:0 auto;padding:16px}
-.card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(20,30,60,.07);padding:18px}
-.grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,1fr);gap:16px;align-items:start}
-.grid.wide{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
-@media(max-width:820px){.grid,.grid.wide{grid-template-columns:1fr}}
-h2{margin:.1em 0 .4em;font-size:1.3rem;color:var(--brand)}
-h3{margin:.2em 0 .3em}
-.lead{color:var(--muted)}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;cursor:pointer;font-weight:600}
-.btn:disabled{background:#9fb3c8!important;color:#fff!important;cursor:not-allowed}
-.btn.green{background:var(--ok)}
-.btn.light{background:#eef3fa;color:var(--accent)}
-.btn.red{background:var(--bad)}
-.btn.on{background:#f9a825;color:#3a2a00}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-input[type=text]{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;width:100%}
-label.f{display:block;font-weight:600;margin:10px 0 4px}
-#scopeCard{padding:8px;position:sticky;top:120px}
-#scope{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;margin:auto;touch-action:none;border-radius:10px}
-#scope .part .real{opacity:0;transition:opacity .4s}
-#scope .part.placed .real{opacity:1}
-#scope .part.placed .ghost{display:none}
-#scope .ghost{fill:rgba(120,130,150,.07);stroke:#8a94a6;stroke-dasharray:5 4;stroke-width:1.5}
-#scope .part.glow .ghost{stroke:#ffb300;stroke-dasharray:none;animation:blink .5s 6 alternate}
-#scope .lab{display:none;font-size:12px;font-weight:600;fill:#263238}
-#scope .lab line{stroke:#546e7a;stroke-width:1}
-#scope .lab.on{display:block}
-#scope.nolabels .lab{display:none}
-#scope .mg.glow .ghost{display:block!important}
-@keyframes blink{from{stroke-width:1.5}to{stroke-width:6}}
-.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:12px 0}
-.piece{background:#fafbfd;border:2px solid var(--line);border-radius:10px;padding:6px;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;font-size:.82rem;font-weight:600}
-.piece:hover{border-color:#90caf9}
-.piece.sel{border-color:var(--accent);background:#e3f2fd}
-.piece .ico{width:100%;height:46px;display:block;margin-bottom:3px;pointer-events:none}
-.dragghost{position:fixed;pointer-events:none;z-index:100;transform:translate(-50%,-50%) scale(1.1);opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.25);width:105px}
-.msg{min-height:1.6em;font-weight:600;padding:6px 10px;border-radius:8px}
-.msg.good{background:#e8f5e9;color:var(--ok)}
-.msg.bad{background:#fdecea;color:var(--bad)}
-.msg.info{background:#e3f2fd;color:var(--accent)}
-.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.85rem;margin:6px 0}
-.chain span{background:#e8f5e9;color:var(--ok);padding:3px 8px;border-radius:99px;font-weight:600}
-.chain span.q{background:#fff3e0;color:var(--warn)}
-.mcq .q{font-weight:700;font-size:1.05rem;margin:6px 0 10px}
-.mcq .fig svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto 8px}
-.opts{display:grid;gap:8px}
-.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.98rem;cursor:pointer;font-family:inherit;color:inherit}
-.opt:hover:not(:disabled){border-color:#90caf9;background:#f5faff}
-.opt b{display:inline-block;width:1.6em;color:var(--accent)}
-.opt.sel{border-color:var(--accent);background:#e3f2fd}
-.opt.right{border-color:var(--ok);background:#e8f5e9}
-.opt.wrong{border-color:var(--bad);background:#fdecea;opacity:.75;cursor:not-allowed}
-.fb{margin-top:8px;padding:8px 10px;border-radius:8px;display:none}
-.fb.good,.fb.bad,.fb.hint{display:block}
-.fb.good{background:#e8f5e9;color:var(--ok)}
-.fb.bad{background:#fdecea;color:var(--bad)}
-.fb.hint{background:#fff8e1;color:#8a5a00}
-.conf{margin-top:10px;display:none}
-.conf.show{display:block}
-.conf button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;margin:3px;cursor:pointer;font:inherit}
-.conf button.sel{border-color:var(--accent);background:#e3f2fd}
-.info{background:#f7f9fc;border-left:5px solid var(--brand);border-radius:8px;padding:10px 14px;margin:10px 0}
-.sandbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border:2px dashed #ffb74d;border-radius:12px;background:#fffaf0;margin:10px 0}
-#beam{width:80px;cursor:grab;touch-action:none}
-.locked{opacity:.35;pointer-events:none;filter:grayscale(.7)}
-.sim{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-input[type=range]{width:100%}
-.readout{background:#f7f9fc;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.95rem}
-.checks{font-size:.9rem;color:var(--muted);margin-top:6px}
-.checks .yes{color:var(--ok);font-weight:600}
-.rag{display:flex;gap:6px;margin:6px 0 14px}
-.rag button{flex:1;border:2px solid var(--line);border-radius:10px;padding:8px;background:#fff;cursor:pointer;font-weight:600;font:inherit}
-.rag button.r.sel{background:#ef5350;color:#fff;border-color:#ef5350}
-.rag button.a.sel{background:#ffb300;color:#fff;border-color:#ffb300}
-.rag button.g.sel{background:#43a047;color:#fff;border-color:#43a047}
-.tip{font-size:.85rem;color:var(--muted)}
-.complete{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:12px;padding:12px 14px;margin:10px 0}
-.complete b{color:var(--ok)}
-.lockmsg{font-size:.85rem;color:var(--muted);margin-top:6px}
-.rotrow{display:none}
-.rotrow.show{display:flex}
-.stat{font-size:.92rem;color:var(--muted)}
-.stat b{color:var(--ink)}
-.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border:3px solid var(--ok);color:var(--ok);font-weight:800;font-size:1.6rem;padding:12px 24px;border-radius:14px;box-shadow:0 6px 20px rgba(20,30,60,.2);text-align:center;white-space:nowrap;animation:pop .45s ease-out;z-index:5}
-.banner small{display:block;font-size:.9rem;color:var(--ink);font-weight:600}
-@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
-.wrapR{position:relative}
-.eyeview{width:100%;max-width:300px;display:block;margin:6px auto}
-.modal{position:fixed;inset:0;background:rgba(20,30,60,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
-.modal .box{background:#fff;border-radius:14px;padding:20px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.modal .box h3{color:var(--brand)}
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound – Year 9 Physics</title><script src="https://telegram.org/js/telegram-web-app.js" async></script><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101828;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff}
+#feed{height:100vh;height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}#feed::-webkit-scrollbar{display:none}
+.c{min-height:100vh;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:74px 18px 62px;position:relative;gap:10px}
+.c>div{max-width:540px;width:100%;margin:0 auto}h1{font-size:1.8rem;line-height:1.15;margin:0 0 8px}h2{font-size:1.25rem;line-height:1.3;margin:0}p{font-size:1.05rem;line-height:1.45;margin:0 0 8px}.k{font-size:.85rem;font-weight:800;letter-spacing:.5px;color:#ffd54f;margin-bottom:6px}
+svg{width:100%;max-height:36vh;max-height:36dvh;background:#fff;border-radius:16px;display:block}svg.s{width:170px;margin:auto}
+button{font:700 1.02rem "Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}.o{display:block;width:100%;text-align:left;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);border-radius:13px;padding:12px 14px;margin:8px 0 0;min-height:48px}.o.ok{background:#1b7f3b;border-color:#7be39a}.o.no{background:#a32222;border-color:#ff9c9c}.o.pk{background:#ffb300;border-color:#ffb300;color:#222}
+.b{background:#ffb300;color:#222;border:0;border-radius:13px;padding:12px 18px;min-height:48px;margin:6px 6px 0 0}.b.w{background:rgba(255,255,255,.18);color:#fff}.b.on{outline:3px solid #fff}.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.row b{margin-right:4px}
+.fb{min-height:44px;font-size:.98rem;line-height:1.4;padding-top:6px}.r{font-size:1.08rem;font-weight:800}.up{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:800;opacity:0;pointer-events:none}.done>.up{opacity:1;animation:u 1.3s infinite}@keyframes u{50%{transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){.done>.up{animation:none}}
+#top{position:fixed;top:0;left:0;right:0;padding:8px 14px;z-index:5;background:rgba(0,0,0,.35)}#top div{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.88rem;gap:8px}#hub{background:none;border:0;color:#fff;font-size:.88rem;padding:6px 0;min-height:36px}#bar{height:5px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;display:block!important}#bar i{display:block;height:100%;width:0;background:#ffb300;transition:width .3s}
+input.t{display:block;width:100%;font:1.05rem inherit;font-family:inherit;padding:12px;border-radius:12px;border:0;margin:6px 0 10px;color:#111;background:#fff}
+.rep{background:#fff;color:#1d2433;border-radius:16px;padding:16px;font-size:.95rem}.rep h2{color:#c62828}.rep table{width:100%;border-collapse:collapse;margin:8px 0}.rep td,.rep th{border-bottom:1px solid #dde3ec;text-align:left;padding:6px 4px;font-size:.9rem}.big{font-size:1.5rem;font-weight:900}
+.t2{padding:58px 12px 46px;gap:6px}.t2 h2{font-size:1.1rem}.t2 .b{padding:7px 10px;min-height:42px;font-size:.9rem;margin-top:4px}.t2 .up{bottom:10px}.t3{padding:58px 10px 8px;justify-content:flex-start}.t3 .rep{padding:10px 12px;font-size:.86rem;line-height:1.35}.t3 .rep table{margin:4px 0}.t3 .rep td,.t3 .rep th{padding:4px 3px;font-size:.82rem}.t3 .big{font-size:1.25rem;margin:2px 0}.t3 p{font-size:.92rem;margin:4px 0}
+@media(max-height:620px){.c{padding-top:66px;gap:6px}h2{font-size:1.1rem}.o{padding:9px 12px;min-height:44px;margin-top:6px}svg{max-height:30vh}}
+@media(min-width:700px) and (min-height:560px){.c{padding:84px 40px 80px;gap:16px}.c>div{max-width:720px}h1{font-size:2.8rem}h2{font-size:1.8rem}p{font-size:1.35rem}.k{font-size:1.05rem}.o{font-size:1.35rem;padding:18px 20px;min-height:66px;margin-top:12px;border-radius:16px}.b{font-size:1.25rem;min-height:60px;padding:14px 26px}.fb{font-size:1.25rem;min-height:60px}.r{font-size:1.4rem}.up{font-size:1.25rem;bottom:24px}svg{max-height:44vh}svg.s{width:260px}#top{padding:10px 24px}#top div,#hub{font-size:1.1rem}#hub{min-height:44px}input.t{font-size:1.25rem;padding:15px}
+.t2 h2{font-size:1.6rem}.t2 .b{font-size:1.15rem;min-height:54px;padding:10px 20px}.t3{justify-content:center}.t3 .rep{font-size:1.15rem;padding:22px 26px}.t3 .rep td,.t3 .rep th{font-size:1.1rem;padding:9px 6px}.t3 .big{font-size:1.9rem}.t3 p{font-size:1.15rem}}
+@media(min-width:900px) and (max-height:860px){.c{padding:70px 40px 60px;gap:10px}h1{font-size:2.3rem}h2{font-size:1.5rem}p{font-size:1.2rem}.o{min-height:56px;padding:13px 18px;font-size:1.2rem;margin-top:9px}.b{min-height:52px;font-size:1.1rem}svg{max-height:42vh}.fb{font-size:1.1rem;min-height:48px}.t2 .b{min-height:46px;font-size:1rem;padding:8px 16px}.t3 .rep{font-size:1rem;padding:14px 22px}.t3 .rep td,.t3 .rep th{font-size:.98rem;padding:6px}}
+@media(min-width:900px) and (max-height:640px){.c{padding:62px 40px 46px;gap:7px}svg{max-height:36vh}svg.s{width:190px}.o{min-height:50px;padding:10px 16px;margin-top:7px}.up{bottom:10px}}
+</style></head><body><div id="top"><div><button id="hub">⬅ HUB</button><span id="lv"></span><span id="st">⭐ 0</span></div><div id="bar"><i></i></div></div><div id="feed"></div><script>
+var TG=null;setTimeout(function(){TG=window.Telegram&&Telegram.WebApp;if(TG){try{TG.ready();TG.expand();TG.disableVerticalSwipes&&TG.disableVerticalSwipes();}catch(e){}}},1200);
+var F=document.getElementById('feed'),W='#37474f',R={name:'',cls:'',t0:Date.now(),pre:[],exit:[],lv:{},miss:{},rag:{}},BG=['#1e3a8a,#0f172a','#5b21b6,#1e1b4b','#0f766e,#062a2a','#9a3412,#2b0f06','#1d4ed8,#111c44','#86198f,#2a0a2e','#166534,#06210f'],steps=[],cur='';
+document.getElementById('hub').onclick=function(){if(window.parent!==window)parent.postMessage('hub','*');location.href='index.html#/igcse/y9/physics';};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function tot(){var n=0;for(var k in R.lv)n+=R.lv[k][0];return n;}
+function pos(){var cs=F.children,k=0;for(var i=0;i<cs.length;i++)if(cs[i].offsetTop<=F.scrollTop+F.clientHeight*.5)k=i;document.querySelector('#bar i').style.width=(k+1)/steps.length*100+'%';document.getElementById('lv').textContent=cs[k]?cs[k]._l:'';}F.addEventListener('scroll',pos);
+function card(html,label){var i=F.children.length,c=document.createElement('section');c.className='c';c._l=label||cur;cur=c._l;c.style.background='linear-gradient(160deg,'+BG[i%7]+')';c.innerHTML=html+(i<steps.length-1?'<div class="up">⬆ Swipe up</div>':'');F.appendChild(c);return c;}
+function done(c){if(c._d)return;c._d=1;c.classList.add('done');var n=steps[F.children.length];if(n)n();pos();}
+function rec(l,ok,mis){var a=R.lv[l]=R.lv[l]||[0,0];a[1]++;if(ok)a[0]++;else if(mis)R.miss[mis]=1;document.getElementById('st').textContent='⭐ '+tot();}
+function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function head(k,q){return '<div>'+(k?'<div class="k">'+k+'</div>':'')+'<h2>'+q+'</h2></div>';}
+/* learning question: try again until right, star if right first time */
+function ask(l,k,q,o,why,fig){steps.push(function(){var c=card(head(k,q)+(fig?'<div>'+fig+'</div>':'')+'<div class="os"></div><div class="fb"></div>'),b=c.querySelector('.os'),fb=c.querySelector('.fb'),t=0;mix(o).forEach(function(x,i){var e=document.createElement('button');e.className='o';e.innerHTML='('+'abc'[i]+') '+x[0];if(x[1])e.dataset.ok=1;e.onclick=function(){if(c._d||e.disabled)return;t++;if(x[1]){e.classList.add('ok');fb.innerHTML='✅ '+why;rec(l,t===1);done(c);}else{e.classList.add('no');e.disabled=true;if(t===1&&x[3])R.miss[x[3]]=1;fb.innerHTML='❌ '+x[2]+' Try again.';}};b.appendChild(e);});});}
+/* test question: one try, no feedback */
+function test(w,k,q,o,fig,label){steps.push(function(){var c=card(head(k,q)+(fig?'<div>'+fig+'</div>':'')+'<div class="os"></div><div class="fb"></div>',label),b=c.querySelector('.os');mix(o).forEach(function(x,i){var e=document.createElement('button');e.className='o';e.innerHTML='('+'abc'[i]+') '+x[0];if(x[1])e.dataset.ok=1;e.onclick=function(){if(c._d)return;e.classList.add('pk');R[w].push(!!x[1]);if(w==='exit'&&!x[1]&&x[2])R.miss[x[2]]=1;done(c);};b.appendChild(e);});});}
+function info(html,label){steps.push(function(){done(card('<div>'+html+'</div>',label));});}
+function lab(k,q,vb,setup){steps.push(function(){var c=card(head(k,q)+'<div><svg viewBox="'+vb+'"></svg></div><div class="ct"></div><div class="fb"></div>');setup(c,c.querySelector('svg'),c.querySelector('.ct'),function(h){c.querySelector('.fb').innerHTML=h;});});}
+function loop(c,f){var l=performance.now();(function g(n){var dt=Math.min(.05,(n-l)/1000);l=n;var r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)f(dt);requestAnimationFrame(g);})(l);}
+document.addEventListener('keydown',function(e){if(/INPUT/.test(e.target.tagName))return;var d=e.key==='ArrowDown'||e.key==='PageDown'?1:e.key==='ArrowUp'||e.key==='PageUp'?-1:0;if(d){e.preventDefault();F.scrollBy({top:d*F.clientHeight,behavior:'smooth'});}});
+/* My Level: points stay on this device only. Best result per topic. */
+var HUBLV=(function(){var T=[10,30,60,90,120,150,180,220,260,300,330],N=['ROOKIE','BRONZE','SILVER','GOLD','PLATINUM','DIAMOND','MASTER','CHAMPION','HERO','LEGEND','SECRET LEVEL'],
+P=['Badge','One-page revision notes','Mind map of one topic','Certificate with your name','Formula book','Challenge questions with answers','Mock test with answers','Term notes e-book','Exam tips book','Full-year e-book and gold certificate','Surprise gift from Shekar Sir'],K='shekarSirHub.points.v1',mem={};
+function get(){try{var o=JSON.parse(localStorage.getItem(K));if(o&&typeof o==='object')return o;}catch(e){}return mem;}
+function sum(o){var n=0;for(var k in o)n+=(+o[k]||0);return n;}function lev(p){var l=0;while(l<11&&p>=T[l])l++;return l;}
+function save(id,pct){var o=get(),b=sum(o),p=pct>=85?30:pct>=60?20:10,old=+o[id]||0;if(p>old)o[id]=p;mem=o;try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}var t=sum(o);return{pts:p,added:Math.max(0,p-old),total:t,level:lev(t),from:lev(b),up:lev(t)>lev(b)};}
+function map(l){var s='<svg viewBox="0 0 400 252" style="background:none;border-radius:0;max-height:36vh">',q=[],i;for(i=0;i<11;i++){var r=i<4?0:i<8?1:2,c=r===1?7-i:i-(r?8:0);q.push([50+c*100,52+r*76]);}
+ s+='<path d="M'+q.map(function(a){return a.join(' ');}).join('L')+'" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="8" stroke-dasharray="2 14" stroke-linecap="round"/>';
+ q.forEach(function(a,i){var n=i+1,on=n<=l,me=n===l;if(n===11)s+='<text x="'+a[0]+'" y="'+(a[1]+17)+'" font-size="50" text-anchor="middle">🎁</text><text x="'+a[0]+'" y="'+(a[1]+40)+'" font-size="15" font-weight="800" fill="#ffd54f" text-anchor="middle">11</text>';
+  else s+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+(me?27:22)+'" fill="'+(me?'#ffb300':on?'#22c55e':'#334155')+'" stroke="#fff" stroke-width="'+(me?5:3)+'"/><text x="'+a[0]+'" y="'+(a[1]+7)+'" font-size="20" font-weight="800" fill="'+(me?'#222':'#fff')+'" text-anchor="middle">'+n+'</text>'+(me?'<text x="'+a[0]+'" y="'+(a[1]-33)+'" font-size="14" font-weight="800" fill="#ffd54f" text-anchor="middle">YOU</text>':'');});return s+'</svg>';}
+return{save:save,map:map,T:T,N:N,P:P};})();
+function btn(ct,t,cls,f){var b=document.createElement('button');b.className='b '+(cls||'');b.innerHTML=t;b.onclick=function(){f(b);};ct.appendChild(b);return b;}
+function tx(x,y,t,c,z){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+(z||14)+'" font-weight="800" fill="'+(c||'#1565c0')+'">'+t+'</text>';}
+function pick(ct,names,f){var row=document.createElement('div');row.className='row';ct.appendChild(row);var seen={};names.forEach(function(n,i){btn(row,n,'w',function(x){[].forEach.call(row.children,function(y){y.classList.remove('on');});x.classList.add('on');seen[i]=1;f(i,Object.keys(seen).length===names.length);});});}
+function fr(a,b){return '<span class="f"><i>'+a+'</i><i>'+b+'</i></span>';}
+(function(){var s=document.createElement('style');s.textContent='.f{display:inline-block;vertical-align:middle;text-align:center;line-height:1.1;font-size:.86em;margin:0 2px}.f i{display:block;font-style:normal;padding:0 4px}.f i+i{border-top:2px solid}';document.head.appendChild(s);})();
+function begin(title,cls){steps.push(function(){var c=card('<div><h1>'+title+'</h1><p>Swipe through this mission. Each screen opens when you finish the one before it. Finish it in one go: about 10 minutes.</p></div><div><label>Your name<input class="t" id="nm" autocomplete="off"></label><label>Class<input class="t" id="cl" autocomplete="off" value="'+cls+'"></label><button class="b">Start</button><div class="fb"></div></div>','Start');c.querySelector('.b').onclick=function(){var v=document.getElementById('nm').value.trim();if(!v){c.querySelector('.fb').innerHTML='Write your name first.';return;}R.name=v;R.cls=document.getElementById('cl').value.trim();R.t0=Date.now();document.activeElement&&document.activeElement.blur();c.querySelector('.fb').innerHTML='Ready, '+esc(v)+'!';done(c);};});}
+function finish(o){var G=o.maths?['🥇 GOLD','💎 DIAMOND','👑 CONQUEROR']:['🔵 RARE','🟣 EPIC','🟠 LEGENDARY'],T=o.parts;
+steps.push(function(){var c=card(head('REFLECT','How sure do you feel now?')+'<div class="os rf"></div>','Reflect'),b=c.querySelector('.os');c.classList.add('t2');T.forEach(function(t){var d=document.createElement('div');d.innerHTML='<p style="margin:8px 0 0"><b>'+t+'</b></p>';var r=document.createElement('div');r.className='row';d.appendChild(r);['🔴 Not yet','🟠 Nearly','🟢 Sure'].forEach(function(x){btn(r,x,'w',function(y){R.rag[t]=x;[].forEach.call(r.children,function(z){z.classList.remove('on');});y.classList.add('on');if(Object.keys(R.rag).length===T.length)done(c);});});b.appendChild(d);});});
+steps.push(function(){var n=function(a){return a.filter(Boolean).length;},a=tot(),q=0,k;for(k in R.lv)q+=R.lv[k][1];var e=n(R.exit),p=Math.round((a+2*e)/(q+2*R.exit.length)*100),g=G[p>=85?2:p>=60?1:0],m=Object.keys(R.miss),mn=Math.max(1,Math.round((Date.now()-R.t0)/60000));
+ var rc=card('<div class="rep"><h2>Report card: '+o.title+'</h2><div><b>'+esc(R.name)+'</b> · Class '+esc(R.cls)+' · '+new Date().toLocaleDateString('en-GB')+' · '+mn+' min</div><div class="big">'+g+' · '+p+'%</div><table><tr><th>Part</th><th>Right first time</th><th>I feel</th></tr>'+T.map(function(t,i){var v=R.lv[i+1]||[0,0];return '<tr><td>'+t+'</td><td>'+v[0]+' / '+v[1]+'</td><td>'+(R.rag[t]||'')+'</td></tr>';}).join('')+'</table><div><b>Pre-check:</b> '+n(R.pre)+' / '+R.pre.length+' &nbsp; <b>Exit check:</b> '+e+' / '+R.exit.length+'</div><div style="margin-top:6px"><b>Practise next:</b> '+(m.length?m.slice(0,4).join('; ')+'.':'Nothing missed. Try the '+G[2].slice(3)+' questions on the worksheet.')+'</div></div><div><p>📸 Take a screenshot and send it to Shekar Reddy Sir.</p></div>','Report');rc.classList.add('t3');R.pct=p;done(rc);});
+steps.push(function(){var v=HUBLV.save(o.id,R.pct),l=v.level,c=card('<div style="text-align:center"><div class="k">MY LEVEL · '+esc(R.name)+' · '+new Date().toLocaleDateString('en-GB')+'</div><h1 style="margin:0">'+(l===11?'🎁 ':'🏆 LEVEL '+l+': ')+HUBLV.N[l-1]+'</h1><p style="margin:4px 0 0">'+(v.added?'+'+v.added+' points for this topic. ':'No extra points: this topic is already counted. ')+'Total: <b>'+v.total+' points</b></p></div><div>'+HUBLV.map(l)+'</div><div style="text-align:center">'+(v.up?'<p style="margin:0 0 6px">🎉 <b>You won: '+HUBLV.P.slice(v.from,l).join(' + ')+'!</b><br>📸 Send this screenshot to Shekar Sir.</p>':'')+(l<11?'<p style="margin:0 0 8px">'+(HUBLV.T[l]-v.total)+' more points to <b>Level '+(l+1)+'</b></p><div style="background:#fff8d6;color:#222;border-radius:14px;padding:10px 12px;font-weight:800;line-height:1.35">🎁 Clear all the levels up to LEVEL 11 and win a SURPRISE GIFT from Shekar Sir!</div>':'')+'<button class="b" onclick="location.reload()">Play again</button></div>','My level');c.classList.add('t2');c.style.gap='6px';if(innerHeight<700){c.style.paddingBottom='8px';c.querySelector('h1').style.fontSize='1.4rem';c.querySelector('svg').style.maxHeight='27vh';[].forEach.call(c.querySelectorAll('p'),function(p){p.style.fontSize='.92rem';p.style.margin='2px 0 4px';});}});}
+var AC=null,TN=null;function toneOn(f,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();toneOff();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();TN={o:o,g:g};}catch(e){}}
+function toneOff(){if(TN){try{TN.o.stop();}catch(e){}TN=null;}}F.addEventListener('scroll',toneOff);document.addEventListener('visibilitychange',toneOff);
+function wave(t,y0,h){var s='',k=2*Math.PI/95,w=2*Math.PI*.6;for(var x=62;x<372;x+=7){var d=6.5*Math.sin(k*(x-60)-w*t);for(var j=0;j<h;j++)s+='<circle cx="'+(x+d).toFixed(1)+'" cy="'+(y0+j*13+(x%2?6:0))+'" r="2.3" fill="#1565c0"/>';}var c=5*Math.sin(-w*t);return '<rect x="6" y="'+(y0-2)+'" width="18" height="'+(h*13)+'" rx="4" fill="#37474f"/><path d="M24 '+(y0+h*3)+'L'+(44+c)+' '+(y0-8)+'V'+(y0+h*13+6)+'L24 '+(y0+h*10)+'Z" fill="#90a4ae" stroke="#37474f" stroke-width="2"/>'+s;}
+function trace(a,f,c,dash){var d='';for(var x=0;x<=380;x+=3)d+=(x?'L':'M')+x+' '+(110-a*Math.sin(2*Math.PI*f*x/380)).toFixed(1);return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="4"'+(dash?' stroke-dasharray="8 7"':'')+'/>';}
+function scope(b){var s='<rect width="380" height="220" fill="#0b2a1a"/>';for(var i=1;i<8;i++)s+='<path d="M'+i*47.5+' 0V220M0 '+i*27.5+'H380" stroke="#1b4d33"/>';return s+b;}
+begin('Can you hear in space? 🔊','9');
+var PC='Pre-check';
+test('pre','PRE-CHECK 1 of 4 · just try','Sound is made by…',[['vibrations',1],['light'],['magnets']],0,PC);
+test('pre','PRE-CHECK 2 of 4','Sound cannot travel through…',[['a vacuum',1],['water'],['steel']]);
+test('pre','PRE-CHECK 3 of 4','A high-pitched sound has a high…',[['frequency',1],['amplitude'],['speed']]);
+test('pre','PRE-CHECK 4 of 4','A sound that bounces back is called an…',[['echo',1],['amplitude'],['ultrasound']]);
+info('<div class="k">LEVEL 1</div><h1>Vibrations</h1><p>Sound is made when something <b>vibrates</b>. The vibration is passed from particle to particle as a <b>wave</b>.</p>','1 Vibrations');
+lab('LEVEL 1 · WATCH','Freeze the wave, then tap where the particles are <b>squashed together</b>.','0 0 380 200',function(c,s,ct,fb){var t=0,fz=false,mk='',ok=false;function d(){s.innerHTML='<rect width="380" height="200" fill="#fff"/>'+wave(t,34,10)+mk+tx(215,190,'the wave travels this way →','#546e7a',13);}loop(c,function(dt){if(!fz)t+=dt;d();});
+ var b=btn(ct,'⏸ Freeze the wave','',function(){if(ok)return;fz=!fz;mk='';b.textContent=fz?'▶ Play again':'⏸ Freeze the wave';fb(fz?'Now tap a crowded place.':'');});
+ s.style.cursor='pointer';s.addEventListener('click',function(e){if(ok)return;if(!fz){fb('Press <b>Freeze the wave</b> first.');return;}var r=s.getBoundingClientRect(),z=Math.min(r.width/380,r.height/200),x=(e.clientX-r.left-(r.width-380*z)/2)/z;if(x<62||x>372)return;var q=Math.cos(2*Math.PI/95*(x-60)-2*Math.PI*.6*t);mk='<path d="M'+x+' 24V172" stroke="'+(q<-.4?'#2e7d32':'#c62828')+'" stroke-width="4" stroke-dasharray="7 5"/>';d();if(q<-.4){ok=true;b.style.display='none';fb('✅ That is a <b>compression</b>. The spread-out places are called <b>rarefactions</b>.');done(c);}else fb('Look for the place where the dots are <b>closest</b>.');});
+ c._test=function(){for(var x=70;x<365;x++)if(Math.cos(2*Math.PI/95*(x-60)-2*Math.PI*.6*t)<-.8){var r=s.getBoundingClientRect(),z=Math.min(r.width/380,r.height/200);s.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+(r.width-380*z)/2+x*z,clientY:r.top+r.height/2}));return;}};});
+ask(1,'LEVEL 1','Sound waves are <b>longitudinal</b>. The particles vibrate…',[['in the same direction as the wave travels',1],['at right angles to the wave',0,'That is a transverse wave, like light.','Thinks sound waves are transverse'],['in circles',0,'They move back and forth.','Thinks sound waves are transverse']],'Back and forth, along the direction of travel.');
+lab('LEVEL 1 · BELL JAR','A bell rings in a jar. Pump the air out.','0 0 380 230',function(c,s,ct,fb){var a=3,t=0;loop(c,function(dt){t+=dt;var h='<rect width="380" height="230" fill="#fff"/><path d="M90 196V90Q90 20 190 20T290 90V196Z" fill="rgba(144,202,249,'+(.08+a*.12)+')" stroke="#546e7a" stroke-width="4"/><rect x="66" y="196" width="248" height="16" rx="4" fill="#546e7a"/>';for(var i=0;i<a*16;i++)h+='<circle cx="'+(104+(i*37)%172)+'" cy="'+(62+(i*53)%124)+'" r="2.5" fill="#64b5f6"/>';var j=4*Math.sin(t*38);h+='<path d="M190 196V150" stroke="#555" stroke-width="5"/><circle cx="'+(190+j)+'" cy="122" r="30" fill="#ffb300" stroke="#8d6e00" stroke-width="3"/>';for(i=1;i<=a;i++)h+='<path d="M'+(228+i*17)+' '+(104-i*7)+'q12 '+(18+i*7)+' 0 '+(36+i*14)+'" fill="none" stroke="#c62828" stroke-width="4"/>';s.innerHTML=h+tx(346,60,a?['','quiet','','loud'][a]||'':'silent','#c62828',16);});
+ var b=btn(ct,'Pump out some air','',function(){a--;if(a>0)fb('Less air, so the bell sounds quieter.');else{b.style.display='none';fb('You can <b>see</b> it vibrate, but you <b>can’t hear</b> it. Sound needs particles. It cannot travel through a <b>vacuum</b>.');done(c);}});});
+ask(1,'LEVEL 1 · THINK','Two astronauts are outside on the Moon. Why can’t they hear each other shout?',[['there is no air to carry the sound',1],['it is too cold',0,'Temperature is not the reason.','Thinks sound can travel through a vacuum'],['they are too far apart',0,'Even close together, they would hear nothing.','Thinks sound can travel through a vacuum']],'They use radios, because radio waves can cross a vacuum.');
+info('<div class="k">LEVEL 2</div><h1>Loudness and pitch</h1><p>An oscilloscope draws a sound as a line.</p><p><b>Amplitude</b> = the height of the wave.<br><b>Frequency</b> = how many waves each second, in hertz (Hz).</p>','2 Loudness and pitch');
+function osc(k,q,mode,end){lab(k,q,'0 0 380 220',function(c,s,ct,fb){var v=0,A=[28,56,92],H=[2,4,8];function d(){s.innerHTML=scope(mode==='a'?trace(A[v],3,'#69f0ae'):trace(56,H[v],'#69f0ae'));}d();pick(ct,mode==='a'?['🔈 Small','🔉 Medium','🔊 Large']:['220 Hz','440 Hz','880 Hz'],function(i,all){v=i;d();toneOn(mode==='a'?440:[220,440,880][i],mode==='a'?[.02,.07,.2][i]:.08);setTimeout(toneOff,900);fb(all?end:(mode==='a'?'Listen, and look at the height.':'Listen, and look how close the waves are.'));if(all)done(c);});});}
+osc('LEVEL 2 · TRY IT','Change the <b>amplitude</b>. Turn your sound on, not too loud.','a','Bigger amplitude = <b>louder</b>. The pitch did not change.');
+osc('LEVEL 2 · TRY IT','Now change the <b>frequency</b>.','f','Higher frequency = <b>higher pitch</b>. The height did not change.');
+ask(2,'LEVEL 2','The green sound changes to the yellow one. It is now…',[['louder, same pitch',1],['higher pitch, same loudness',0,'The waves are still the same distance apart.','Mixes up loudness and pitch'],['quieter, same pitch',0,'The yellow wave is taller.','Mixes up loudness and pitch']],'Taller waves = bigger amplitude = louder.','<svg viewBox="0 10 380 200" style="max-height:24vh">'+scope(trace(35,3,'#69f0ae')+trace(88,3,'#ffd54f',1))+'</svg>');
+ask(2,'LEVEL 2','Which can a human hear?',[['5000 Hz',1],['5 Hz',0,'Too low. We start at about 20 Hz.','Needs the human hearing range'],['50 000 Hz',0,'Too high. We stop at about 20 000 Hz.','Needs the human hearing range']],'Humans hear from about <b>20 Hz to 20 000 Hz</b>.');
+ask(2,'LEVEL 2 · THINK','A mosquito makes a high, quiet sound. Its wave has…',[['high frequency, small amplitude',1],['low frequency, large amplitude',0,'That is a low, loud sound.','Mixes up loudness and pitch'],['high frequency, large amplitude',0,'Large amplitude would be loud.','Mixes up loudness and pitch']],'High pitch = high frequency. Quiet = small amplitude.');
+info('<div class="k">LEVEL 3</div><h1>Speed of sound</h1><p>In air, sound travels at about <b>340 m/s</b>. Light is much faster, so you see lightning before you hear thunder.</p>','3 Speed of sound');
+lab('LEVEL 3 · TEST IT','Clap 170 m from a wall. Time the echo.','0 0 380 190',function(c,s,ct,fb){var p=-1,ph=0,tm=0;loop(c,function(dt){if(p>=0&&p<1){p=Math.min(1,p+dt*.55);tm=p;if(p===1){b.style.display='none';fb('The sound went there <b>and back</b>: 2 × 170 = 340 m in 1.0 s.<br>Speed = 340 ÷ 1.0 = <b>340 m/s</b>.');done(c);}}var x=p<0?0:p<.5?62+p*2*252:314-(p-.5)*2*252;s.innerHTML='<rect width="380" height="190" fill="#e3f2fd"/><rect y="140" width="380" height="50" fill="#9ccc65"/><rect x="316" y="34" width="34" height="106" fill="#bf6b4a" stroke="#6d3a24" stroke-width="3"/><circle cx="42" cy="84" r="13" fill="#c98a5e"/><rect x="30" y="98" width="24" height="42" rx="7" fill="#1565c0"/>'+(x?'<path d="M'+x+' 70q'+(p<.5?14:-14)+' 24 0 48" fill="none" stroke="#c62828" stroke-width="5"/>':'')+'<path d="M42 156H316M42 150V162M316 150V162" stroke="#263238" stroke-width="2"/>'+tx(180,176,'170 m','#263238',15)+'<rect x="138" y="12" width="96" height="34" rx="8" fill="#263238"/>'+tx(186,36,tm.toFixed(2)+' s','#7CFC9A',19);});
+ var b=btn(ct,'👏 Clap','',function(){if(p<0)p=0;});});
+ask(3,'LEVEL 3','You stand 50 m from a wall and clap. How far does the sound travel before you hear the echo?',[['100 m',1],['50 m',0,'It has to come back too.','Forgets that an echo goes there and back'],['25 m',0,'Double it, don’t halve it.','Forgets that an echo goes there and back']],'There and back: 2 × 50 = 100 m.');
+ask(3,'LEVEL 3','Sound travels fastest in…',[['steel',1],['water',0,'Faster than air, but not the fastest.','Needs the order: solid, liquid, gas'],['air',0,'Gas particles are far apart, so it is slowest.','Needs the order: solid, liquid, gas']],'Particles in a solid are closest together.');
+ask(3,'LEVEL 3 · THINK','You see lightning. The thunder comes 3 s later. Sound travels at 340 m/s. How far away is the storm?',[['1020 m',1],['113 m',0,'Multiply: distance = speed × time.','Needs distance = speed × time'],['2040 m',0,'This is not an echo. Don’t double it.','Doubles the distance when there is no echo']],'340 × 3 = 1020 m, about 1 km.');
+info('<div class="k">LEVEL 4 · EXTENDED</div><h1>Ultrasound</h1><p>Sound above <b>20 000 Hz</b> is called ultrasound. We can’t hear it, but it is very useful.</p>','4 Ultrasound');
+lab('LEVEL 4 · SONAR','Find the depth of the sea. Sound travels at 1500 m/s in sea water.','0 0 380 236',function(c,s,ct,fb){var p=-1;loop(c,function(dt){if(p>=0&&p<1){p=Math.min(1,p+dt*.5);if(p===1){b.style.display='none';fb('1500 × 0.4 = 600 m there and back. So the depth is 600 ÷ 2 = <b>300 m</b>.');done(c);}}var y=p<0?0:p<.5?56+p*2*136:192-(p-.5)*2*136;s.innerHTML='<rect width="380" height="48" fill="#bbdefb"/><rect y="48" width="380" height="188" fill="#0d47a1"/><path d="M0 198Q95 186 190 198T380 198V236H0Z" fill="#8d6e63"/><path d="M130 24H250L232 52H148Z" fill="#eceff1" stroke="#37474f" stroke-width="3"/><rect x="180" y="6" width="20" height="18" fill="#c62828"/>'+(y?'<path d="M168 '+y+'q22 '+(p<.5?13:-13)+' 44 0" fill="none" stroke="#ffeb3b" stroke-width="5"/>':'')+'<rect x="272" y="70" width="92" height="32" rx="8" fill="#263238"/>'+tx(318,93,(Math.max(0,p)*.4).toFixed(2)+' s','#7CFC9A',18)+tx(60,186,'seabed','#ffe0b2',14);});
+ var b=btn(ct,'📡 Send a pulse','',function(){if(p<0)p=0;});});
+ask(4,'LEVEL 4','Ultrasound is sound that is…',[['too high for humans to hear',1],['very loud',0,'Ultra is about frequency, not loudness.','Mixes up loudness and pitch'],['too low for humans to hear',0,'That is infrasound.','Needs the meaning of ultrasound']],'Its frequency is above 20 000 Hz.');
+ask(4,'LEVEL 4','Which one uses ultrasound?',[['a scan of an unborn baby',1],['a microwave oven',0,'Microwaves are not sound.','Needs the uses of ultrasound'],['an X-ray of a bone',0,'X-rays are not sound.','Needs the uses of ultrasound']],'It can show inside the body without surgery.');
+ask(4,'LEVEL 4 · THINK','A sonar echo returns after 0.2 s. Speed in water = 1500 m/s. How deep is the sea?',[['150 m',1],['300 m',0,'That is there and back. Halve it.','Forgets to halve the echo distance'],['7500 m',0,'Multiply, don’t divide.','Needs distance = speed × time']],'1500 × 0.2 = 300 m, and 300 ÷ 2 = 150 m.');
+var XC='Exit check';
+test('exit','EXIT CHECK 1 of 6 · one try','Where particles are squashed together in a sound wave, it is a…',[['compression',1],['rarefaction',0,'Mixes up compression and rarefaction'],['vacuum',0,'Mixes up compression and rarefaction']],0,XC);
+test('exit','EXIT CHECK 2 of 6','Why can’t sound travel through a vacuum?',[['there are no particles',1],['it is too dark',0,'Thinks sound can travel through a vacuum'],['it is too hot',0,'Thinks sound can travel through a vacuum']]);
+test('exit','EXIT CHECK 3 of 6','You want a <b>higher pitch</b>. You must increase the…',[['frequency',1],['amplitude',0,'Mixes up loudness and pitch'],['distance',0,'Mixes up loudness and pitch']]);
+test('exit','EXIT CHECK 4 of 6','A girl claps 85 m from a wall. The echo comes after 0.5 s. The speed of sound is…',[['340 m/s',1],['170 m/s',0,'Forgets that an echo goes there and back'],['42.5 m/s',0,'Needs speed = distance ÷ time']]);
+test('exit','EXIT CHECK 5 of 6','Human hearing goes from 20 Hz to…',[['20 000 Hz',1],['2000 Hz',0,'Needs the human hearing range'],['200 000 Hz',0,'Needs the human hearing range']]);
+test('exit','EXIT CHECK 6 of 6','Sonar: the echo takes 0.6 s. Speed = 1500 m/s. The depth is…',[['450 m',1],['900 m',0,'Forgets to halve the echo distance'],['2500 m',0,'Needs distance = speed × time']]);
+finish({id:'sound',title:'Sound',parts:['Vibrations','Loudness and pitch','Speed of sound','Ultrasound']});
 
-.numin{width:130px;padding:9px;font-size:1.05rem;border:2px solid var(--line);border-radius:8px;font-family:inherit}
-.numq{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
-.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.bin{min-height:150px;border:2px dashed #90caf9;border-radius:12px;padding:10px;background:#fafbfd}
-.bin h3{margin:0 0 6px;font-size:1rem}
-.vchip{display:inline-block;padding:9px 14px;border-radius:99px;background:#e3f2fd;color:var(--accent);font-weight:700;margin:4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.vchip.sel{outline:3px solid #f9a825}.vchip.ok{background:#e8f5e9;color:var(--ok);cursor:default}
-.watch{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.2rem;font-weight:800;text-align:center;background:#1d2433;color:#7CFC98;border-radius:10px;padding:8px;margin-top:8px}
-.mcq .fig{margin-bottom:6px}
-.numin{width:130px;padding:9px;font-size:1.05rem;border:2px solid var(--line);border-radius:8px;font-family:inherit}
-.numq{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
-.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.bin{min-height:110px;border:2px dashed #90caf9;border-radius:12px;padding:8px;background:#fafbfd}.bin h3{margin:0 0 6px;font-size:.95rem}
-.vchip{display:inline-block;padding:9px 14px;border-radius:99px;background:#e3f2fd;color:var(--accent);font-weight:700;margin:4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:1.05rem}
-.vchip.sel{outline:3px solid #f9a825}.vchip.ok{background:#e8f5e9;color:var(--ok);cursor:default}
-.bld{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.cf{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center}
-.cf .btn{padding:6px 14px;font-size:1.2rem}.cv{display:inline-block;min-width:44px;font-size:1.4rem;font-weight:800;text-align:center}
-.prev{font-size:1.15rem;margin:6px 0}.prev b{color:var(--brand);font-size:1.3rem}
-.watch{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.2rem;font-weight:800;text-align:center;background:#1d2433;color:#7CFC98;border-radius:10px;padding:8px;margin-top:8px}
-/* report */
-#report h2{margin-top:0}
-.rhead{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.95rem;margin-bottom:10px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.kpi{background:#f7f9fc;border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
-.kpi .v{font-size:1.5rem;font-weight:800}
-.kpi .l{font-size:.8rem;color:var(--muted)}
-.band{display:inline-block;white-space:nowrap;font-size:.8rem;padding:3px 10px;border-radius:99px;font-weight:700;color:#fff}
-.band.above{background:#2e7d32}.band.inline{background:#1565c0}.band.below{background:#c62828}
-table.sc{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
-table.sc td,table.sc th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
-.bar{height:12px;background:#eceff4;border-radius:99px;overflow:hidden;min-width:90px}
-.bar i{display:block;height:100%;border-radius:99px}
-.pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;font-weight:700}
-.pill.R{background:#ef5350;color:#fff}.pill.A{background:#ffb300;color:#fff}.pill.G{background:#43a047;color:#fff}
-ul.tight{margin:4px 0;padding-left:20px}
-details{margin-top:10px}
-@media print{header,#steps,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
-</style>
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <pattern id="bricks" width="30" height="16" patternUnits="userSpaceOnUse"><rect width="30" height="16" fill="#c4583a"/><path d="M0 0H30M0 8H30M15 0V8M0 8V16M30 8V16" stroke="#f1d8c8" stroke-width="1.6"/></pattern>
- <pattern id="wood" width="60" height="16" patternUnits="userSpaceOnUse"><rect width="60" height="16" fill="#8a5a36"/><path d="M0 15H60M30 0V15" stroke="#6b4426" stroke-width="2"/></pattern>
- <pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#c58b4b"/><path d="M0 6 Q6 3 12 6" stroke="#a46c33" stroke-width="1.2" fill="none"/></pattern>
- <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e3e8f0"/><line x1="0" y1="0" x2="0" y2="8" stroke="#7d8aa8" stroke-width="2.5"/></pattern>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eef8ff"/></linearGradient>
- <linearGradient id="armySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb0c2"/><stop offset="1" stop-color="#dfe5ea"/></linearGradient>
- <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9f6ff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#b9d9ef"/></linearGradient>
- <linearGradient id="tubeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26a69a"/><stop offset=".5" stop-color="#4db6ac"/><stop offset="1" stop-color="#00897b"/></linearGradient>
- <radialGradient id="tableGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".6" stop-color="#ffd84d" stop-opacity=".45"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
- <radialGradient id="vignette"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
- <filter id="glowY" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffd000" flood-opacity=".9"/></filter>
-</defs></svg>
-<header>
-  <div>
-    <h1>🔊 Sound Lab: Vibrations, Loudness, Pitch &amp; Echoes</h1>
-    <div class="sub">IGCSE Physics (0625) · Year 9 · Term 3 · Topic 3.4 Sound</div>
-  </div>
-  <div class="toggles noprint">
-    <button id="tHub" title="Back to SHEKAR SIR HUB">⬅ SHEKAR SIR HUB</button>
-    <button id="tSound" title="Sound effects">🔊 Sound</button>
-    <button id="tVoice" title="Read explanations aloud">🗣️ Voice</button>
-    <button id="tRestart" title="Restart this level">↺ Restart level</button>
-    <button id="tReset" title="Start the whole activity again">⟲ Reset all</button>
-  </div>
-</header>
-<div id="steps"></div>
-<main id="main"></main>
-
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>
-'use strict';
-/* ============ helpers ============ */
-const $=s=>document.querySelector(s);
-const NS='http://www.w3.org/2000/svg';
-function el(tag,attrs={},html=''){const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k]);}if(html)e.innerHTML=html;return e;}
-function S_(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
-function T_(p,x,y,t,a){const e=S_('text',Object.assign({x,y},a||{}),p);e.textContent=t;return e;}
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const normDeg=a=>((a%360)+360)%360;
-const fmtT=s=>{s=Math.round(s);return s<60?`${s} s`:`${Math.floor(s/60)} min ${s%60} s`;};
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function svgPtOf(svg,cx,cy){const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse());}
-function animateVal(dur,fn,done){const t0=performance.now();const st=t=>{const k=clamp((t-t0)/dur,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(st);else done&&done();};requestAnimationFrame(st);}
-function svgDrag(svg,target,{start,move,end}){target.addEventListener('pointerdown',e=>{if(start&&start(e)===false)return;e.preventDefault();const p0=svgPtOf(svg,e.clientX,e.clientY);
-  const mv=ev=>{const p=svgPtOf(svg,ev.clientX,ev.clientY);move(p.x-p0.x,p.y-p0.y,p);};
-  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);end&&end();};
-  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});}
-
-/* ============ state (saved, so a refresh never skips ahead) ============ */
-const KEY='simsHub.igcse.phy.sound.v1';
-function freshState(){return {stage:0,name:'',cls:'',start:0,end:0,pre:[],exit:[],items:[],mis:[],hints:[],refl:{},lv:{}};}
-let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-if(!S||typeof S!=='object'||!Array.isArray(S.items))S=freshState();
-let soundOn=true,voiceOn=true;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function record(sc,correct,label){S.items.push({lv:S.stage,sc,correct:!!correct,label});save();}
-function misc(m){if(m&&!S.mis.some(x=>x.m===m))S.mis.push({lv:S.stage,m});save();}
-function useHint(){S.hints.push(S.stage);save();}
-
-/* ============ sound (Web Audio, no files) ============ */
-let AC=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
-function tone(f,d,{type='sine',vol=.2,t=0,f2=null}={}){const c=ac();if(!c||!soundOn)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.05);}
-const SFX={
- click(){tone(660,.07,{vol:.12});},
- pick(){tone(520,.06,{vol:.12,type:'triangle'});},
- snap(){tone(420,.08,{vol:.2,type:'triangle'});tone(840,.14,{vol:.15,t:.06});},
- correct(){tone(660,.15,{vol:.2});tone(880,.28,{vol:.2,t:.12});},
- wrong(){tone(190,.25,{type:'square',vol:.07});tone(140,.3,{type:'square',vol:.07,t:.13});},
- zap(){tone(1200,.25,{f2:500,vol:.1,type:'triangle'});},
- shine(){[880,1100,1320,1760].forEach((f,i)=>tone(f,.16,{vol:.07,t:i*.07}));},
- click2(){tone(300,.05,{vol:.15,type:'square'});},
- fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,{vol:.16,type:'triangle',t:i*.13}));tone(1047,.7,{vol:.14,t:.55});}
-};
-/* voice */
-let voice=null;
-function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();if(!voiceOn||!t)return;const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));if(voice)u.voice=voice;u.rate=.95;speechSynthesis.speak(u);}
-$('#tSound').onclick=()=>{soundOn=!soundOn;$('#tSound').classList.toggle('off',!soundOn);if(soundOn)SFX.click();};
-$('#tVoice').onclick=()=>{voiceOn=!voiceOn;$('#tVoice').classList.toggle('off',!voiceOn);if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();};
-
-/* ============ steps bar + level locking ============ */
-const STEPS=["Start", "Pre-check", "1 Vibrations", "2 Loudness & pitch", "3 Speed of sound", "4 Echoes", "Exit check", "Reflect", "Report"];
-function setStep(i){$('#steps').innerHTML=STEPS.map((s,j)=>`<span class="${j<i?'done':j===i?'now':''}">${j<i?'✓ ':j>i?'🔒 ':''}${s}</span>`).join('');window.scrollTo({top:0,behavior:'smooth'});
- $('#tRestart').style.display=(i>=1&&i<=6)?'':'none';}
-const main=$('#main');
-let cleanups=[];const onClean=f=>cleanups.push(f);
-function clear(){main.innerHTML='';if('speechSynthesis' in window)speechSynthesis.cancel();cleanups.forEach(f=>{try{f();}catch(e){}});cleanups=[];}
-function go(i){S.stage=i;save();clear();setStep(i);SCREENS[i]();}
-/* restarting a level wipes only that level's data, then starts it fresh */
-function purge(i){S.items=S.items.filter(x=>x.lv!==i);S.mis=S.mis.filter(x=>x.lv!==i);S.hints=S.hints.filter(x=>x!==i);delete S.lv[i];if(i===1)S.pre=[];if(i===6)S.exit=[];if(i===7)S.refl={};}
-function restartLevel(i){purge(i);go(i);}
-function modal(title,text,yes,onYes){const m=el('div',{class:'modal'},`<div class="box"><h3>${title}</h3><p>${text}</p><div class="row"><button class="btn light" data-a="n">Cancel</button><button class="btn red" data-a="y">${yes}</button></div></div>`);document.body.appendChild(m);
- m.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a&&e.target!==m)return;m.remove();if(a==='y')onYes();};}
-$('#tRestart').onclick=()=>modal('↺ Restart this level?','Your work in this level will be cleared. Earlier levels are kept.','Restart level',()=>restartLevel(S.stage));
-$('#tReset').onclick=()=>modal('⟲ Reset everything?','This clears all levels, the reflection and the report card, and goes back to the start.','Reset all',()=>{S=freshState();save();go(0);});
-/* "level complete" box: the only way forward */
-function levelDone(box,text,nextLabel){S.lv[S.stage]=Object.assign(S.lv[S.stage]||{},{done:true});save();SFX.fanfare();
- box.insertAdjacentHTML('beforeend',`<div class="complete">✅ <b>${STEPS[S.stage]} complete!</b> ${text||''}</div><div class="row"><button class="btn green" id="nextLv">${nextLabel||('Unlock '+STEPS[S.stage+1]+' ➜')}</button></div>`);
- const b=$('#nextLv');b.onclick=()=>go(S.stage+1);b.scrollIntoView({behavior:'smooth',block:'center'});}
-function lvData(){return S.lv[S.stage]=S.lv[S.stage]||{};}
-
-/* ============ success criteria ============ */
-const SCN={"SC1": "I can describe how sound is produced by vibrations and travels as a longitudinal wave that needs a medium.", "SC2": "I can link loudness to amplitude and pitch to frequency, and state the range of human hearing.", "SC3": "I can describe how to measure the speed of sound in air and calculate it using speed = distance ÷ time.", "SC4": "I can explain echoes and use ultrasound echoes to calculate distances."};
-const SCS={"SC1": "Vibrations & longitudinal waves", "SC2": "Loudness & pitch", "SC3": "Speed of sound", "SC4": "Echoes & ultrasound"};
-
-/* ============ MCQ component ============ */
-function mcq(box,q,{mode='learn',label='',onDone,title=''}={}){
- box.innerHTML='';const w=el('div',{class:'mcq'});
- if(title)w.appendChild(el('div',{class:'tip'},title));
- w.appendChild(el('div',{class:'q'},q.q));
- if(q.fig)w.appendChild(el('div',{class:'fig'},q.fig));
- const list=el('div',{class:'opts'}),fb=el('div',{class:'fb'});let first=true,done=false,hinted=false,chosen=null,conf=null;
- const opts=shuffle(q.opts);let ready=()=>{};
- const confBox=el('div',{class:'conf'},'<div class="tip">How sure are you?</div>');
- const nextBtn=el('button',{class:'btn',disabled:''},'Next ➜');
- opts.forEach((o,i)=>{const b=el('button',{class:'opt'},`<b>${'ABCD'[i]}</b>${o.t}`);
-  b.onclick=()=>{if(done||b.disabled)return;
-   if(mode==='test'){list.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');chosen=o;SFX.click();confBox.classList.add('show');ready();return;}
-   if(o.ok){done=true;b.classList.add('right');SFX.correct();fb.className='fb good';fb.innerHTML='✅ Correct!'+(first?'':' (on a second try – keep going!)')+(q.why?' '+q.why:'');
-    record(q.sc,first&&!hinted,label||q.q);setTimeout(()=>onDone&&onDone(first&&!hinted),q.why?1900:1100);}
-   else{first=false;b.classList.add('wrong');b.disabled=true;SFX.wrong();misc(o.mis);fb.className='fb bad';fb.innerHTML='❌ '+(o.fb||'Not quite – think again and try another answer.');}
-  };list.appendChild(b);});
- w.appendChild(list);
- if(mode==='test'){
-  [['sure','😀 Sure'],['unsure','🤔 Unsure'],['guess','🎲 Guessing']].forEach(([v,t])=>{const c=el('button',{},t);c.onclick=()=>{confBox.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');conf=v;SFX.click();ready();};confBox.appendChild(c);});
-  w.appendChild(confBox);const r=el('div',{class:'row'});r.appendChild(nextBtn);w.appendChild(r);
-  ready=()=>{nextBtn.disabled=!(chosen&&conf);};
-  nextBtn.onclick=()=>{if(!chosen||!conf)return;onDone({ok:!!chosen.ok,conf,mis:chosen.mis,ans:chosen.t});};
- }else{
-  w.appendChild(fb);
-  if(q.hint){const hb=el('button',{class:'btn light'},'💡 Hint');hb.onclick=()=>{if(hinted||done)return;hinted=true;useHint();fb.className='fb hint';fb.innerHTML='💡 '+q.hint;hb.disabled=true;};const r=el('div',{class:'row'});r.appendChild(hb);w.appendChild(r);}
- }
- box.appendChild(w);
-}
-function quizSeq(box,qs,{title,labelPre,onAll}){let i=0;const show=()=>{if(i>=qs.length){onAll();return;}mcq(box,qs[i],{title:`${title} – question ${i+1} of ${qs.length}`,label:labelPre+qs[i].q.replace(/<[^>]+>/g,''),onDone:()=>{i++;show();}});};show();}
-
-function wedge(cx,cy,r,a1,a2,sw){return `M ${cx} ${cy} L ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)} A ${r} ${r} 0 0 ${sw} ${cx+r*Math.cos(a2)} ${cy+r*Math.sin(a2)} Z`;}
-function arrow(g,x,y,a,c,s=10){S_('path',{d:`M ${s} 0 L ${-s*.75} ${-s*.7} L ${-s*.35} 0 L ${-s*.75} ${s*.7} Z`,fill:c,transform:`translate(${x} ${y}) rotate(${deg(a)})`},g);}
-/* ============ numeric answer component ============ */
-/* first try correct (and no hint) counts for mastery; 3 wrong tries → answer shown */
-function numCheck(box,{q,unit,ans,tol,sc,label,hint,wrongFb,why,onOk,accept}){
- const w=el('div',{class:'mcq numq'});w.innerHTML=`<div class="q">${q}</div><div class="row"><input type="number" step="any" inputmode="decimal" class="numin" aria-label="answer"> <b>${unit||''}</b><button class="btn">✔ Check</button>${hint?'<button class="btn light hb">💡 Hint</button>':''}</div><div class="fb"></div>`;
- box.appendChild(w);const inp=w.querySelector('.numin'),btn=w.querySelector('.btn'),fb=w.querySelector('.fb'),hb=w.querySelector('.hb');let tries=0,hinted=false,done=false;
- if(hb)hb.onclick=()=>{if(hinted||done)return;hinted=true;useHint();fb.className='fb hint';fb.innerHTML='💡 '+hint;hb.disabled=true;};
- const check=()=>{if(done)return;const v=parseFloat(inp.value);if(isNaN(v)){fb.className='fb bad';fb.innerHTML='Type a number first.';return;}
-  tries++;const ok=accept?accept(v):Math.abs(v-ans)<=tol+1e-9;
-  if(ok){done=true;inp.disabled=true;btn.disabled=true;if(hb)hb.disabled=true;SFX.correct();fb.className='fb good';fb.innerHTML='✅ Correct!'+(why?' '+why:'');record(sc,tries===1&&!hinted,label);setTimeout(()=>onOk&&onOk(v),900);}
-  else if(tries>=3){done=true;inp.disabled=true;btn.disabled=true;if(hb)hb.disabled=true;SFX.wrong();fb.className='fb bad';fb.innerHTML=`❌ The answer is <b>${ans} ${unit||''}</b>. ${why||''}`;record(sc,false,label);
-   const c=el('button',{class:'btn'},'Continue ➜');c.onclick=()=>{c.remove();onOk&&onOk(ans);};w.appendChild(el('div',{class:'row'})).appendChild(c);}
-  else{SFX.wrong();const m=wrongFb?wrongFb(v):null;if(m&&m.mis)misc(m.mis);fb.className='fb bad';fb.innerHTML='❌ '+((m&&m.t)||'Not quite – check your reading and try again.')+` <span class="tip">(try ${tries} of 3)</span>`;}};
- btn.onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check();};setTimeout(()=>inp.focus({preventScroll:true}),50);return w;}
-function sequence(box,steps,done){let i=0;const next=()=>{if(i>=steps.length){done&&done();return;}const f=steps[i++];f(next);};next();}
-
-const PRE=[
- {sc:'SC1',q:'How is sound produced?',opts:[{t:'By vibrating objects',ok:1},{t:'By light hitting an object'},{t:'By objects getting hot'},{t:'Only by electricity',fb:''}]},
- {sc:'SC1',q:'Sound <b>cannot</b> travel through…',opts:[{t:'a vacuum (empty space)',ok:1},{t:'water',mis:'Thinks sound cannot travel through liquids or solids'},{t:'steel',mis:'Thinks sound cannot travel through liquids or solids'},{t:'air'}]},
- {sc:'SC2',q:'A <b>louder</b> sound has a larger…',opts:[{t:'amplitude',ok:1},{t:'frequency',mis:'Confuses loudness with pitch (amplitude with frequency)'},{t:'speed',mis:'Thinks louder sounds travel faster'},{t:'period'}]},
- {sc:'SC2',q:'What is the approximate range of human hearing?',opts:[{t:'20 Hz to 20 000 Hz',ok:1},{t:'2 Hz to 2000 Hz',mis:'Does not know the human hearing range'},{t:'200 Hz to 200 000 Hz',mis:'Does not know the human hearing range'},{t:'20 000 Hz to 2 000 000 Hz',mis:'Thinks ultrasound is audible'}]},
- {sc:'SC3',q:'What is the approximate speed of sound in air?',opts:[{t:'340 m/s',ok:1},{t:'300 000 000 m/s',mis:'Confuses the speed of sound with the speed of light'},{t:'34 m/s'},{t:'1500 m/s',mis:'Uses the speed of sound in water for air'}]},
- {sc:'SC4',q:'What is an <b>echo</b>?',opts:[{t:'A reflected sound wave',ok:1},{t:'A sound that has been made louder',fb:''},{t:'A sound with a higher pitch'},{t:'A sound that travels through a vacuum',mis:'Thinks sound can travel through a vacuum'}]}
-];
-const EXIT=[
- {sc:'SC1',q:'In a sound wave, the air particles…',opts:[{t:'vibrate back and forth in the same direction the wave travels',ok:1},{t:'move up and down at right angles to the wave',mis:'Thinks sound waves are transverse'},{t:'travel all the way from the source to your ear',mis:'Thinks the air particles themselves travel with the wave'},{t:'stay completely still'}]},
- {sc:'SC2',q:'A sound with a <b>high pitch</b> has a…',opts:[{t:'high frequency',ok:1},{t:'large amplitude',mis:'Confuses loudness with pitch (amplitude with frequency)'},{t:'low frequency'},{t:'low speed',mis:'Thinks pitch depends on the speed of sound'}]},
- {sc:'SC2',q:'On an oscilloscope, trace B has waves that are <b>taller</b> than trace A but the <b>same distance apart</b>. Sound B is…',opts:[{t:'louder, with the same pitch',ok:1},{t:'higher pitched, with the same loudness',mis:'Confuses loudness with pitch (amplitude with frequency)'},{t:'quieter and lower pitched'},{t:'faster'}]},
- {sc:'SC3',q:'A girl stands <b>170 m</b> from a cliff and claps. She hears the echo <b>1.0 s</b> later. What is the speed of sound?',opts:[{t:'340 m/s',ok:1},{t:'170 m/s',mis:'Forgets that an echo travels there and back (2 × distance)'},{t:'85 m/s',mis:'Halves the distance instead of doubling it'},{t:'1.0 m/s'}]},
- {sc:'SC3',q:'Sound travels <b>fastest</b> through…',opts:[{t:'steel (a solid)',ok:1},{t:'water'},{t:'air',mis:'Thinks sound travels fastest in gases'},{t:'a vacuum',mis:'Thinks sound can travel through a vacuum'}]},
- {sc:'SC4',q:'A ship\'s sonar pulse returns after <b>0.4 s</b>. Sound travels at <b>1500 m/s</b> in sea water. How deep is the sea?',opts:[{t:'300 m',ok:1},{t:'600 m',mis:'Forgets to halve the echo distance (there and back)'},{t:'3750 m',mis:'Divides speed by time instead of multiplying'},{t:'150 m'}]}
-];
-
-/* ============ SCREEN 0: start ============ */
-function screenStart(){
- const c=el('div',{class:'card'});
- c.innerHTML=`<h2>Welcome, scientist! 🔬</h2>
- <p>Sound is made by <b>vibrations</b>. In this lab you will watch air particles form <b>compressions and rarefactions</b>, pump the air out of a bell jar, change <b>loudness and pitch</b> on an oscilloscope (with real sound!), measure the <b>speed of sound</b> with an echo, and use <b>sonar</b> to find the depth of the sea. <b>Each level unlocks only when the one before it is complete.</b></p>
- <div class="grid"><div>
-  <label class="f" for="nm">Your full name</label><input type="text" id="nm" placeholder="e.g. Aisha Khan" autocomplete="off" value="${esc(S.name||'')}">
-  <label class="f" for="cl">Class</label><input type="text" id="cl" value="${esc(S.cls||'9A')}" autocomplete="off">
-  <div class="row"><button class="btn light" id="testSnd">🔈 Test sound</button><span class="tip">Use headphones if you can.</span></div>
-  <div class="row"><button class="btn green" id="go" disabled>Start ➜</button></div>
- </div><div class="info">
-  <b>Learning objective:</b> I can describe how sound is produced and travels, link loudness and pitch to amplitude and frequency, and calculate the speed of sound.<br><br>
-  <b>Success criteria</b>
-  <ul class="tight"><li>${SCN.SC1}</li><li>${SCN.SC2}</li><li>${SCN.SC3}</li><li>${SCN.SC4}</li></ul>
-  <b>Your route:</b> Pre-check → 1 Vibrations &amp; longitudinal waves → 2 Loudness &amp; pitch → 3 Speed of sound (echo method) → 4 Echoes &amp; ultrasound (Extended) → Exit check → Reflect → Report card
- </div></div>
- <details class="tip"><summary>For teachers</summary>
- <p>Every question and task is tagged to a success criterion. Only <b>first-attempt answers without a hint</b> count towards mastery; students can retry to learn. The pre-check (baseline) and exit check are 6-question tests with no feedback, so <b>progress = exit score − pre-check score</b>. Attainment is the mean mastery across the four success criteria: <b>75%+ Above expectations, 50–74% In line with expectations, below 50% Below expectations</b>. Levels are locked in order: a level must be completed before the next one opens, and a page refresh restarts the current level rather than skipping it. Level 2 plays real tones through the speakers – headphones recommended. Level 4 (ultrasound/sonar) is Extended content. After three wrong tries the answer is shown and the item is scored as incorrect.</p></details>`;
- main.appendChild(c);
- const nm=$('#nm'),gob=$('#go');const chk=()=>gob.disabled=nm.value.trim().length<2;nm.oninput=chk;chk();
- $('#testSnd').onclick=()=>{ac();SFX.shine();setTimeout(()=>speak('Sound is working. Sound is working. Get ready to explore sound!'),600);};
- gob.onclick=()=>{ac();const n=nm.value.trim(),cl=$('#cl').value.trim()||'—';S=freshState();S.name=n;S.cls=cl;S.start=Date.now();SFX.correct();go(1);};
-}
-
-/* ============ SCREENS 1 & 7: tests ============ */
-function screenTest(which){
- const qs=which==='pre'?PRE:EXIT;let i=S[which].length;
- const c=el('div',{class:'card'});
- c.innerHTML=which==='pre'?`<h2>Pre-check: what do you already know?</h2><p class="lead">6 quick questions. There is no feedback yet – just do your best. This shows your starting point.</p><div id="tq"></div>`
-  :`<h2>Exit check: how much have you learnt?</h2><p class="lead">6 final questions. Compare with your pre-check to see your progress!</p><div id="tq"></div>`;
- main.appendChild(c);
- speak(which==='pre'?'Pre check. Answer six quick questions to show what you already know.':'Exit check. Six final questions to show your progress.');
- function show(){if(i>=qs.length){SFX.correct();levelDone($('#tq'),which==='pre'?"Now start with vibrations.":'Now reflect on your learning.');return;}
-  const q=qs[i];mcq($('#tq'),q,{mode:'test',title:`Question ${i+1} of ${qs.length}`,onDone:r=>{S[which].push({sc:q.sc,ok:r.ok,conf:r.conf,q:q.q.replace(/<[^>]+>/g,''),ans:r.ans});if(which==='exit'){record(q.sc,r.ok,'Exit check: '+q.q.replace(/<[^>]+>/g,''));if(!r.ok)misc(r.mis);}save();i++;show();}});}
- show();
-}
-
-/* ============ layout helper ============ */
-function twoCol(){const g=el('div',{class:'grid wide'});const left=el('div',{class:'card wrapR'});const panel=el('div',{class:'card'});g.append(left,panel);main.appendChild(g);return {left,panel};}
-const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-/* ============ tone helper ============ */
-let toneNode=null;
-function toneStart(f,vol){const c=ac();if(!c||!soundOn)return;toneStop();const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=0.0001;o.connect(g).connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(Math.max(vol,0.0002),c.currentTime+.05);toneNode={o,g};}
-function toneSet(f,vol){if(!toneNode)return;const c=ac();toneNode.o.frequency.setTargetAtTime(f,c.currentTime,.02);toneNode.g.gain.setTargetAtTime(Math.max(vol,0.0002),c.currentTime,.03);}
-function toneStop(){if(toneNode){try{toneNode.o.stop();}catch(e){}toneNode=null;}}
-
-/* ============ SCREEN 2: vibrations & longitudinal waves ============ */
-function screenVibrate(){
- const {left,panel}=twoCol();onClean(toneStop);
- const svg=S_('svg',{viewBox:'0 0 760 260',class:'sim'});left.appendChild(svg);
- left.appendChild(el('div',{class:'row'},'<button class="btn" id="frz">⏸ Freeze the wave</button><span class="tip" id="ph"></span>'));
- const W={k:2*Math.PI/150,w:2*Math.PI*0.6,A:9};let t=0,frozen=false,last=performance.now(),raf=0,click=null;
- const cols=[];for(let x=120;x<=740;x+=10)cols.push(x);
- function draw(){svg.innerHTML='';S_('rect',{width:760,height:260,fill:'#fff'},svg);
-  const cone=10*Math.sin(-W.w*t);S_('rect',{x:20,y:70,width:40,height:120,rx:6,fill:'#37474f'},svg);S_('path',{d:`M 60 90 L ${92+cone} 60 L ${92+cone} 200 L 60 170 Z`,fill:'#90a4ae',stroke:'#37474f'},svg);T_(svg,56,222,'loudspeaker',{'text-anchor':'middle','font-size':12,fill:'#546e7a'});
-  cols.forEach(x0=>{const s=W.A*Math.sin(W.k*(x0-100)-W.w*t);for(let j=0;j<11;j++){const y=70+j*12+(x0%20?6:0);S_('circle',{cx:x0+s,cy:y,r:2.6,fill:'#1565c0'},svg);}});
-  T_(svg,440,245,'air particles – wave travels this way →',{'text-anchor':'middle','font-size':12,fill:'#546e7a'});
-  if(click)S_('line',{x1:click.x,y1:60,x2:click.x,y2:205,stroke:click.ok?'#2e7d32':'#c62828','stroke-width':3,'stroke-dasharray':'6 4'},svg);}
- (function f(n){const dt=(n-last)/1000;last=n;if(!frozen)t+=dt;draw();raf=requestAnimationFrame(f);})(last);onClean(()=>cancelAnimationFrame(raf));
- $('#frz').onclick=()=>{frozen=!frozen;$('#frz').textContent=frozen?'▶ Play the wave':'⏸ Freeze the wave';SFX.click();};
- panel.innerHTML=`<h2>Level 1: Sound is a vibration</h2><div class="info">A loudspeaker cone <b>vibrates</b>, pushing and pulling the air. Sound travels as a <b>longitudinal wave</b>: the particles vibrate <b>back and forth in the direction the wave travels</b>.</div><div id="k"></div>`;
- speak('Level 1. Sound is a vibration. Watch the air particles squash together and spread apart.');
- const box=$('#k');
- const tapTask=(what,want,lab)=>next=>{const w=el('div',{class:'mcq'});w.innerHTML=`<div class="q">Freeze the wave, then tap a <b>${what}</b> on the picture.</div><div class="fb"></div>`;box.appendChild(w);let tries=0,done=false;const fb=w.querySelector('.fb');
-  const h=e=>{if(done)return;if(!frozen){fb.className='fb hint';fb.innerHTML='⏸ Press <b>Freeze the wave</b> first.';return;}const p=svgPtOf(svg,e.clientX,e.clientY);if(p.x<110)return;
-   const c=Math.cos(W.k*(p.x-100)-W.w*t);const isC=c<-0.55,isR=c>0.55;const ok=want==='c'?isC:isR;tries++;click={x:p.x,ok};draw();
-   if(ok){done=true;SFX.correct();fb.className='fb good';fb.innerHTML=want==='c'?'✅ A <b>compression</b>: particles squashed close together (higher pressure).':'✅ A <b>rarefaction</b>: particles spread far apart (lower pressure).';record('SC1',tries===1,lab);svg.removeEventListener('click',h);setTimeout(()=>{click=null;next();},1100);}
-   else{SFX.wrong();misc('Mixes up compressions and rarefactions');if(tries>=3){done=true;fb.className='fb bad';fb.innerHTML=`❌ Compressions are where dots are <b>crowded</b>; rarefactions are where they are <b>spread out</b>.`;record('SC1',false,lab);svg.removeEventListener('click',h);setTimeout(()=>{click=null;next();},1500);}
-    else{fb.className='fb bad';fb.innerHTML=`❌ Look again: a ${what} is where the dots are ${want==='c'?'closest together':'furthest apart'}. <span class="tip">(try ${tries} of 3)</span>`;}}};
-  svg.addEventListener('click',h);};
- sequence(box,[tapTask('compression','c','Identify a compression'),tapTask('rarefaction','r','Identify a rarefaction'),
-  next=>{box.appendChild(el('div',{class:'q'},'Step 3: The bell jar. An electric bell rings inside a jar. Pump the air out and listen (turn your sound on).'));
-   const bj=S_('svg',{viewBox:'0 0 360 240',class:'sim'});box.appendChild(bj);box.appendChild(el('div',{},'<label class="f">Air left in the jar: <span id="air">100</span>%</label><input type="range" id="pump" min="0" max="100" value="100"><div class="row"><button class="btn light" id="ring">🔔 Ring the bell</button></div>'));
-   let air=100,ring=false,reached0=false;const dBJ=()=>{bj.innerHTML='';S_('rect',{width:360,height:240,fill:'#fff'},bj);S_('path',{d:'M 100 200 L 100 80 Q 180 10 260 80 L 260 200 Z',fill:`rgba(144,202,249,${0.08+air/400})`,stroke:'#546e7a','stroke-width':3},bj);S_('rect',{x:80,y:200,width:200,height:14,fill:'#546e7a'},bj);
-    S_('circle',{cx:180,cy:120,r:26,fill:'#ffb300',stroke:'#8d6e00','stroke-width':2},bj);S_('line',{x1:180,y1:146,x2:180,y2:200,stroke:'#555','stroke-width':3},bj);
-    if(ring)for(let i=1;i<=3;i++)S_('path',{d:`M ${212+i*12} ${100-i*6} q 10 20 0 40`,fill:'none',stroke:'#1565c0','stroke-width':3,opacity:air/100},bj);
-    const pts=Math.round(air/4);for(let i=0;i<pts;i++){const a=i*2.3,r=30+((i*37)%60);S_('circle',{cx:180+r*Math.cos(a),cy:125+r*.8*Math.sin(a),r:2,fill:'#90a4ae'},bj);}
-    T_(bj,300,150,'→ pump',{'font-size':12,fill:'#546e7a'});};dBJ();
-   $('#ring').onclick=()=>{ring=!ring;$('#ring').textContent=ring?'🔕 Stop the bell':'🔔 Ring the bell';if(ring)toneStart(880,0.18*air/100);else toneStop();dBJ();};
-   $('#pump').oninput=e=>{air=+e.target.value;$('#air').textContent=air;if(ring)toneSet(880,0.18*air/100);dBJ();if(air===0&&!reached0){reached0=true;setTimeout(()=>{toneStop();ring=false;next();},1200);}};},
-  next=>quizSeq(box,[
-   {sc:'SC1',q:'When the air was pumped out, the bell could still be <b>seen</b> vibrating but <b>not heard</b>. Why?',hint:'What does sound need to travel through?',opts:[{t:'Sound needs a medium (particles) to travel through',ok:1},{t:'The bell stopped vibrating',fb:'You could still see it vibrating.'},{t:'Sound travels faster in a vacuum, so we miss it',mis:'Thinks sound can travel through a vacuum',fb:'Sound cannot travel through a vacuum at all.'},{t:'Light blocks the sound',fb:'Light does not block sound.'}]},
-   {sc:'SC1',q:'Sound waves are <b>longitudinal</b>. This means the particles vibrate…',hint:'Watch the dots in the picture.',opts:[{t:'parallel to the direction the wave travels',ok:1},{t:'at right angles to the direction the wave travels',mis:'Thinks sound waves are transverse',fb:'That describes a transverse wave (like light or water waves).'},{t:'in circles',fb:'They move back and forth.'},{t:'not at all',fb:'They vibrate back and forth.'}]}],{title:'Check your understanding',labelPre:'Vibrations quiz: ',onAll:next})
- ],()=>{toneStop();levelDone(box,'You can describe how sound is produced and travels.');});
-}
-
-/* ============ SCREEN 3: loudness & pitch (oscilloscope) ============ */
-function screenPitch(){
- const {left,panel}=twoCol();onClean(toneStop);
- const svg=S_('svg',{viewBox:'0 0 600 300',class:'sim'});left.appendChild(svg);
- left.appendChild(el('div',{},`<label class="f">Amplitude (loudness): <b id="av">2</b></label><input type="range" id="amp" min="1" max="5" step="1" value="2">
-  <label class="f">Frequency (pitch): <b id="fv">200</b> Hz</label><input type="range" id="frq" min="100" max="1000" step="50" value="200">
-  <div class="row"><button class="btn light" id="play">🔊 Play the sound</button></div>`));
- let A=2,F=200,target=null,playing=false;
- function draw(){svg.innerHTML='';S_('rect',{width:600,height:300,rx:12,fill:'#0b2a1a'},svg);
-  for(let x=0;x<=600;x+=50)S_('line',{x1:x,y1:0,x2:x,y2:300,stroke:'#1b4d33'},svg);for(let y=0;y<=300;y+=50)S_('line',{x1:0,y1:y,x2:600,y2:y,stroke:'#1b4d33'},svg);
-  const path=(a,f)=>{let d='';for(let x=0;x<=600;x+=2){const y=150-a*24*Math.sin(2*Math.PI*f/100*x/600*2);d+=(x?' L ':'M ')+x+' '+y.toFixed(1);}return d;};
-  if(target)S_('path',{d:path(target[0],target[1]),fill:'none',stroke:'#ffd54f','stroke-width':3,'stroke-dasharray':'8 6',opacity:.9},svg);
-  S_('path',{d:path(A,F),fill:'none',stroke:'#69f0ae','stroke-width':3},svg);
-  T_(svg,12,22,'OSCILLOSCOPE',{'font-size':12,'font-weight':700,fill:'#69f0ae'});if(target)T_(svg,588,22,'yellow dashes = target',{'text-anchor':'end','font-size':12,fill:'#ffd54f'});}
- const upd=()=>{$('#av').textContent=A;$('#fv').textContent=F;draw();if(playing)toneSet(F,0.04*A);};
- $('#amp').oninput=e=>{A=+e.target.value;upd();};$('#frq').oninput=e=>{F=+e.target.value;upd();};
- $('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'🔇 Stop the sound':'🔊 Play the sound';if(playing)toneStart(F,0.04*A);else toneStop();};
- draw();
- panel.innerHTML=`<h2>Level 2: Loudness &amp; pitch</h2><div class="info">An oscilloscope shows a sound as a wave. <b>Amplitude</b> (height) → <b>loudness</b>. <b>Frequency</b> (how many waves per second, in hertz, Hz) → <b>pitch</b>.</div><div id="k"></div>`;
- speak('Level 2. Loudness and pitch. Use the sliders and play the sound.');
- const box=$('#k');
- const matchTask=(tA,tF,txt,lab)=>next=>{target=[tA,tF];draw();const w=el('div',{class:'mcq'});w.innerHTML=`<div class="q">${txt}</div><div class="row"><button class="btn">✔ Check match</button></div><div class="fb"></div>`;box.appendChild(w);let tries=0;const fb=w.querySelector('.fb');
-  w.querySelector('.btn').onclick=()=>{tries++;const okA=A===tA,okF=F===tF;if(okA&&okF){SFX.correct();fb.className='fb good';fb.innerHTML=`✅ Matched! Amplitude ${tA}, frequency ${tF} Hz.`;record('SC2',tries===1,lab);w.querySelector('.btn').disabled=true;setTimeout(()=>{target=null;draw();next();},1100);return;}
-   SFX.wrong();let m=!okA&&okF?'The spacing (frequency) is right – change the <b>height</b> (amplitude).':okA&&!okF?'The height (amplitude) is right – change how <b>close together</b> the waves are (frequency).':'Change both the height and the spacing.';
-   if(!okF&&okA===false&&A!==tA&&F===200&&tF!==200)misc('Confuses loudness with pitch (amplitude with frequency)');
-   if(tries>=3){A=tA;F=tF;$('#amp').value=A;$('#frq').value=F;upd();fb.className='fb bad';fb.innerHTML=`❌ The target was amplitude ${tA}, frequency ${tF} Hz.`;record('SC2',false,lab);w.querySelector('.btn').disabled=true;setTimeout(()=>{target=null;draw();next();},1700);return;}
-   fb.className='fb bad';fb.innerHTML=`❌ ${m} <span class="tip">(try ${tries} of 3)</span>`;};};
- sequence(box,[
-  matchTask(4,200,'Task 1: Make the sound <b>LOUDER</b> with the <b>same pitch</b> – match the yellow target wave.','Match a louder sound'),
-  matchTask(2,600,'Task 2: Make the sound <b>HIGHER PITCHED</b> with the same loudness – match the target.','Match a higher-pitched sound'),
-  matchTask(5,400,'Task 3: Match this target exactly.','Match amplitude and frequency'),
-  next=>{box.appendChild(el('div',{class:'q'},'Step 4: Human hearing range. Move the slider and read whether humans can hear each frequency.'));
-   const w=el('div',{},'<label class="f">Frequency: <b id="hv">1000</b> Hz</label><input type="range" id="hr" min="0" max="100" value="50"><div class="readout" id="hro"></div><div class="checks" id="hck"></div>');box.appendChild(w);
-   let lo=false,hi=false;const fr=v=>Math.round(Math.pow(10,1+v*3.6/100));const u=()=>{const f=fr(+$('#hr').value);$('#hv').textContent=f.toLocaleString('en-GB');const ok=f>=20&&f<=20000;if(f<20)lo=true;if(f>20000)hi=true;
-    $('#hro').innerHTML=ok?'👂 Humans <b>can</b> hear this.':(f<20?'🐘 Too low for humans (infrasound).':'🦇 Too high for humans – this is <b>ultrasound</b>.');$('#hck').innerHTML=`<span class="${lo?'yes':''}">${lo?'☑':'☐'} Went below 20 Hz</span> &nbsp; <span class="${hi?'yes':''}">${hi?'☑':'☐'} Went above 20 000 Hz</span>`;if(lo&&hi&&!w.dataset.done){w.dataset.done=1;setTimeout(next,800);}};$('#hr').oninput=u;u();},
-  next=>quizSeq(box,[
-   {sc:'SC2',q:'Which change makes a sound <b>quieter</b>?',hint:'Loudness depends on the height of the wave.',opts:[{t:'Smaller amplitude',ok:1},{t:'Lower frequency',mis:'Confuses loudness with pitch (amplitude with frequency)',fb:'Lower frequency = lower pitch, not quieter.'},{t:'Higher frequency',mis:'Confuses loudness with pitch (amplitude with frequency)',fb:'Frequency changes pitch.'},{t:'Faster speed',mis:'Thinks louder sounds travel faster',fb:'All sounds travel at the same speed in air.'}]},
-   {sc:'SC2',q:'What is the range of human hearing?',hint:'You just tested it with the slider.',opts:[{t:'20 Hz to 20 000 Hz',ok:1},{t:'20 Hz to 2000 Hz',mis:'Does not know the human hearing range',fb:'The top limit is 20 000 Hz (20 kHz).'},{t:'0 Hz to 100 000 Hz',mis:'Thinks ultrasound is audible',fb:'Above 20 000 Hz is ultrasound – we cannot hear it.'},{t:'200 Hz to 20 000 Hz',fb:'The bottom limit is 20 Hz.'}]}],{title:'Check your understanding',labelPre:'Pitch quiz: ',onAll:next})
- ],()=>{toneStop();levelDone(box,'You can link loudness to amplitude and pitch to frequency.');});
-}
-
-/* ============ SCREEN 4: speed of sound (echo method) ============ */
-function screenSpeed(){
- const V=pickOne([332,338,343,346]);
- const c=el('div',{class:'card'});c.innerHTML=`<h2>Level 3: Measuring the speed of sound – the echo method</h2>
- <p class="lead">Stand a measured distance from a tall wall, clap, and time how long the <b>echo</b> takes to come back.</p>
- <div class="grid"><div><div class="tip"><b>Step 1 – Predict</b></div><div id="lq"></div><div id="lq2"></div></div>
- <div id="lexp" class="locked"><div class="tip"><b>Step 2 – Test</b></div><div id="pbox"></div>
- <label class="f" for="dd">Distance to the wall: <b id="dv">100</b> m</label><input type="range" id="dd" min="50" max="200" step="10" value="100">
- <div class="watch" id="watch">0.00 s</div><div class="row"><button class="btn green" id="clap">👏 Clap and time the echo</button></div><div class="readout" id="res">Clap 3 times at any distance to get a reliable average.</div><div id="calc"></div></div></div>`;
- main.appendChild(c);speak('Level 3. Measuring the speed of sound with an echo.');
- const svg=S_('svg',{viewBox:'0 0 520 200',class:'sim'});$('#pbox').appendChild(svg);
- let d=100,times=[],busy=false;
- const draw=(wx)=>{svg.innerHTML='';S_('rect',{width:520,height:200,fill:'url(#sky)'},svg);S_('rect',{y:170,width:520,height:30,fill:'#8bc34a'},svg);
-  const X=60+d*2.1;S_('rect',{x:X,y:20,width:30,height:150,fill:'url(#bricks)',stroke:'#8f3a22'},svg);T_(svg,X+15,14,'wall',{'text-anchor':'middle','font-size':12,fill:'#8f3a22'});
-  S_('circle',{cx:50,cy:120,r:12,fill:'#f2c39b'},svg);S_('rect',{x:40,y:132,width:20,height:38,rx:6,fill:'#1565c0'},svg);
-  S_('line',{x1:50,y1:185,x2:X,y2:185,stroke:'#37474f','stroke-width':1.5},svg);T_(svg,(50+X)/2,197,d+' m',{'text-anchor':'middle','font-size':12,'font-weight':700});
-  if(wx!=null){S_('path',{d:`M ${wx} 95 q 10 25 0 50`,fill:'none',stroke:'#c62828','stroke-width':4},svg);}};
- draw();
- $('#dd').oninput=e=>{if(busy)return;d=+e.target.value;$('#dv').textContent=d;times=[];$('#res').textContent='Clap 3 times at this distance to get a reliable average.';draw();};
- $('#clap').onclick=()=>{if(busy||times.length>=3)return;busy=true;SFX.click2();const T=2*d/V,react=(Math.random()-.5)*0.08,meas=Math.max(.05,T+react);const X=60+d*2.1,t0=performance.now();
-  (function f(n){const k=(n-t0)/1000/ (T*2.2);const el2=Math.min(1,k);const pos=el2<.5?62+(X-62)*el2*2:X-(X-62)*(el2-.5)*2;draw(pos);$('#watch').textContent=(Math.min(el2,1)*meas).toFixed(2)+' s';
-   if(el2<1)requestAnimationFrame(f);else{SFX.click2();times.push(+meas.toFixed(2));busy=false;$('#watch').textContent=meas.toFixed(2)+' s';
-    const av=times.reduce((a,b)=>a+b,0)/times.length;$('#res').innerHTML=`Distance <b>${d} m</b> · Times: ${times.map(x=>x.toFixed(2)+' s').join(', ')}${times.length>=2?` · Average <b>${av.toFixed(2)} s</b>`:''}`;
-    if(times.length===3){$('#dd').disabled=true;$('#clap').disabled=true;const avg=+av.toFixed(2);
-     numCheck($('#calc'),{q:`The sound travelled to the wall <b>and back</b>: ${d} m × 2 = ${2*d} m in ${avg.toFixed(2)} s. Calculate the speed of sound.`,unit:'m/s',ans:Math.round(2*d/avg),tol:3,sc:'SC3',label:'Calculate the speed of sound from an echo',hint:'speed = distance ÷ time = (2 × distance to wall) ÷ time.',
-      wrongFb:v=>Math.abs(v-d/avg)<3?{t:'The echo travels there AND back – use 2 × the distance.',mis:'Forgets that an echo travels there and back (2 × distance)'}:Math.abs(v-avg/(2*d))<1?{t:'Divide distance by time, not time by distance.',mis:'Divides time by distance'}:null,why:`The real value used here was ${V} m/s – very close!`,onOk:()=>{Object.assign(lvData(),{d,avg,V});save();$('#tested').disabled=false;}});
-     $('#calc').appendChild(el('div',{class:'row'},'<button class="btn" id="tested" disabled>I\'ve tested it – Step 3: Explain ➜</button>'));
-     $('#tested').onclick=()=>{$('#tested').disabled=true;explain();};}}})(t0);};
- mcq($('#lq'),{sc:'SC3',q:'PREDICT: In the echo method, what distance does the sound travel?',opts:[{t:'Twice the distance to the wall (there and back)',ok:1},{t:'The distance to the wall',mis:'Forgets that an echo travels there and back (2 × distance)',fb:'Think about the echo coming back to you.'},{t:'Half the distance to the wall',fb:'It goes all the way to the wall and back.'}]},{title:'Your prediction',label:'Speed of sound: prediction',onDone:()=>{$('#lexp').classList.remove('locked');SFX.snap();}});
- function explain(){quizSeq($('#lq2'),[
-   {sc:'SC3',q:'EXPLAIN: Why did you clap 3 times and take an average?',hint:'Think about your reaction time on the stopwatch.',opts:[{t:'To reduce the effect of random errors such as reaction time',ok:1},{t:'To make the sound louder',fb:'Repeating does not change the loudness.'},{t:'Because the speed changes each time',fb:'The speed of sound stays the same.'}]},
-   {sc:'SC3',q:'Sound travels fastest in…',hint:'Particles are closest together in solids.',opts:[{t:'solids',ok:1},{t:'liquids',fb:'Sound is faster in liquids than gases, but fastest in solids.'},{t:'gases',mis:'Thinks sound travels fastest in gases',fb:'Gas particles are far apart, so sound is slowest in gases.'}]}],{title:'Step 3 – Explain',labelPre:'Speed of sound: ',onAll:()=>levelDone($('#lq2'),'You can measure and calculate the speed of sound.')});}
-}
-
-/* ============ SCREEN 5: echoes & ultrasound ============ */
-function screenSonar(){
- const {left,panel}=twoCol();const Vw=1500;
- const svg=S_('svg',{viewBox:'0 0 600 360',class:'sim'});left.appendChild(svg);
- left.appendChild(el('div',{class:'row'},'<button class="btn" id="ping">📡 Send an ultrasound pulse</button><span class="watch" style="font-size:1.4rem;padding:4px 12px" id="sw">0.000 s</span>'));
- let depth=pickOne([450,600,750,900]),t=null,fish=false;
- const draw=(py,up)=>{svg.innerHTML='';S_('rect',{width:600,height:60,fill:'#bfe3ff'},svg);S_('rect',{y:60,width:600,height:300,fill:'#0d47a1'},svg);
-  const sb=60+depth/4;S_('path',{d:`M 0 ${sb} Q 150 ${sb-10} 300 ${sb} T 600 ${sb} L 600 360 L 0 360 Z`,fill:'#8d6e63'},svg);
-  S_('path',{d:'M 240 40 L 360 40 L 340 62 L 260 62 Z',fill:'#eceff1',stroke:'#37474f','stroke-width':2},svg);S_('rect',{x:290,y:20,width:20,height:20,fill:'#c62828'},svg);
-  if(fish)for(let i=0;i<7;i++)T_(svg,380+i*18,170+(i%2)*14,'🐟',{'font-size':18});
-  if(py!=null){S_('path',{d:`M 285 ${py} q 15 ${up?-8:8} 30 0`,fill:'none',stroke:'#ffeb3b','stroke-width':4},svg);}
-  T_(svg,20,80,'sea water: sound travels at 1500 m/s',{'font-size':12,fill:'#bbdefb'});T_(svg,20,sb-8,'seabed',{'font-size':12,fill:'#ffe0b2'});};
- draw();
- $('#ping').onclick=()=>{$('#ping').disabled=true;SFX.zap();const T=2*depth/Vw,t0=performance.now(),sb=60+depth/4;
-  (function f(n){const e=Math.min(1,(n-t0)/2200);const py=e<.5?62+(sb-62)*e*2:sb-(sb-62)*(e-.5)*2;draw(py,e>=.5);$('#sw').textContent=(e*T).toFixed(3)+' s';if(e<1)requestAnimationFrame(f);else{t=T;$('#sw').textContent=T.toFixed(3)+' s';SFX.shine();if(window._sonarCb){const c=window._sonarCb;window._sonarCb=null;c();}}})(t0);};
- panel.innerHTML=`<h2>Level 4: Echoes &amp; ultrasound <span class="tip">(Extended)</span></h2><div class="info"><b>Ultrasound</b> is sound above 20 000 Hz – too high for humans to hear. Ships use ultrasound pulses (<b>sonar</b>) to measure the depth of the sea.</div><div id="k"></div>`;
- speak('Level 4. Echoes and ultrasound. Send a sonar pulse and time the echo.');
- const box=$('#k');
- sequence(box,[
-  next=>{box.appendChild(el('div',{class:'q'},'Step 1: Press <b>Send an ultrasound pulse</b> and read the echo time.'));window._sonarCb=next;},
-  next=>numCheck(box,{q:`The echo took <b>${t.toFixed(3)} s</b> to return. How deep is the sea? (speed in water = 1500 m/s)`,unit:'m',ans:depth,tol:5,sc:'SC4',label:'Calculate sea depth from a sonar echo',hint:'distance = speed × time = 1500 × time. This is there AND back, so depth = half of that.',
-   wrongFb:v=>Math.abs(v-2*depth)<8?{t:'That is the distance there and back. Halve it to get the depth.',mis:'Forgets to halve the echo distance (there and back)'}:null,why:`1500 × ${t.toFixed(3)} = ${2*depth} m there and back, so the depth is ${depth} m.`,onOk:()=>next()}),
-  next=>{fish=true;draw();box.appendChild(el('div',{class:'info'},'🐟 A shoal of fish swims under the ship. The echo now comes back <b>sooner</b> from the fish – fishing boats use this to find fish.'));next();},
-  next=>quizSeq(box,[
-   {sc:'SC4',q:'What is <b>ultrasound</b>?',hint:'Think about the human hearing range.',opts:[{t:'Sound with a frequency above 20 000 Hz',ok:1},{t:'Sound that is very loud',mis:'Confuses loudness with pitch (amplitude with frequency)',fb:'Ultrasound is about frequency, not loudness.'},{t:'Sound below 20 Hz',fb:'That is infrasound.'},{t:'Sound that travels faster than light',mis:'Confuses the speed of sound with the speed of light',fb:'Sound is much slower than light.'}]},
-   {sc:'SC4',q:'Which is a use of ultrasound?',hint:'Safe, high-frequency sound can "see" inside things.',opts:[{t:'Scanning an unborn baby',ok:1},{t:'Cooking food in a microwave oven',fb:'Microwaves are electromagnetic waves, not sound.'},{t:'Sending TV signals',fb:'TV uses radio waves.'},{t:'Taking an X-ray of a bone',fb:'X-rays are electromagnetic waves.'}]},
-   {sc:'SC4',q:'A bat hears its echo from a wall 0.02 s after squeaking. Sound travels at 340 m/s in air. How far away is the wall?',hint:'distance there and back = 340 × 0.02. Halve it.',opts:[{t:'3.4 m',ok:1},{t:'6.8 m',mis:'Forgets to halve the echo distance (there and back)',fb:'6.8 m is there AND back.'},{t:'17 000 m',mis:'Divides speed by time instead of multiplying',fb:'Multiply speed by time.'},{t:'0.034 m',fb:'340 × 0.02 = 6.8; half is 3.4 m.'}]}],{title:'Echoes & ultrasound',labelPre:'Ultrasound quiz: ',onAll:next})
- ],()=>{Object.assign(lvData(),{depth});save();levelDone(box,'Now prove what you have learnt in the exit check.');});
-}
-function SUMX(){const d=S.lv[4]||{};return d.avg?`In the echo experiment they measured ${d.avg.toFixed(2)} s over ${d.d*2} m (true speed used ${d.V} m/s).`:'';}
-
-/* ============ SCREEN 8: reflect ============ */
-function screenReflect(){
- const c=el('div',{class:'card'});c.innerHTML=`<h2>Reflect: how far can I say…</h2><p class="lead">Be honest! Red = not yet, Amber = partly, Green = confident.</p><div id="rf"></div><div class="row"><button class="btn green" id="toRep" disabled>See my report card ➜</button></div>`;
- main.appendChild(c);speak('Reflect. For each success criterion, choose red, amber or green.');
- const rf=$('#rf');Object.keys(SCN).forEach(sc=>{const d=el('div',{},`<div><b>${SCN[sc]}</b></div>`);const r=el('div',{class:'rag'});
-  [['R','r','🔴 Not yet'],['A','a','🟠 Partly'],['G','g','🟢 Confident']].forEach(([v,cl,t])=>{const b=el('button',{class:cl},t);b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');S.refl[sc]=v;save();SFX.click();$('#toRep').disabled=Object.keys(S.refl).length<4;};r.appendChild(b);});
-  d.appendChild(r);rf.appendChild(d);});
- $('#toRep').onclick=()=>{S.end=Date.now();S.lv[7]={done:true};save();SFX.fanfare();go(8);};
-}
-
-const REPORT_TITLE="IGCSE PHYSICS – TOPIC 3.4 SOUND REPORT",TOPIC_NAME="3.4 Sound",FILE_TAG="Sound",HUB_LINK="index.html#/igcse/y9/physics/t3",EXTENSION="Two students stand 400 m apart. One bangs two blocks together; the other starts a stopwatch on seeing the blocks hit and stops it on hearing the sound. Explain why this works and what the main source of error is.";
-const NEXT={"SC1": "Draw a longitudinal wave as a row of dots and label compressions and rarefactions. Explain the bell-jar experiment in three sentences.", "SC2": "Sketch three oscilloscope traces: louder, quieter, higher pitch. Label amplitude and wavelength on each.", "SC3": "Practise echo calculations: speed = 2 × distance ÷ time. Always double the distance for an echo.", "SC4": "Practise sonar questions: depth = (speed × time) ÷ 2. Learn three uses of ultrasound."};
-const LVROWS=[[2, "Level 1 – Vibrations"], [3, "Level 2 – Loudness & pitch"], [4, "Level 3 – Speed of sound"], [5, "Level 4 – Echoes & ultrasound"]];
-
-/* ============ report ============ */
-const BANDS={above:75,inline:50};
-function band(p){return p>=BANDS.above?['above','Above expectations']:p>=BANDS.inline?['inline','In line with expectations']:['below','Below expectations'];}
-function screenReport(){
- const sc={};Object.keys(SCN).forEach(k=>{const it=S.items.filter(i=>i.sc===k),c=it.filter(i=>i.correct).length;sc[k]={n:it.length,c,p:it.length?Math.round(100*c/it.length):0};});
- const overall=Math.round(Object.values(sc).reduce((a,b)=>a+b.p,0)/4),[bc,bt]=band(overall);
- const pre=S.pre.filter(x=>x.ok).length,ex=S.exit.filter(x=>x.ok).length,gain=ex-pre,NQ=PRE.length;
- const prog=(pre===NQ&&ex===NQ)?'Secure – already knew this; ready for extension':gain>=3?'Significant progress':gain===2?'Good progress':gain===1?'Some progress':(pre>=NQ-1&&ex>=NQ-1)?'Secure – maintained a high score':'Limited progress – needs review';
- const overconf=S.exit.filter(x=>x.conf==='sure'&&!x.ok).length,underconf=S.exit.filter(x=>x.conf!=='sure'&&x.ok).length;
- const mins=Math.max(1,Math.round(((S.end||Date.now())-S.start)/60000));
- const colr=p=>p>=75?'#2e7d32':p>=50?'#1565c0':'#c62828';
- const lvFirst=i=>{const it=S.items.filter(x=>x.lv===i);return [it.filter(x=>x.correct).length,it.length];};
- const rows=Object.keys(SCN).map(k=>{const r=S.refl[k],p=sc[k].p;let note='';if(r==='G'&&p<50)note='You felt confident, but your answers show this needs more work.';else if(r==='R'&&p>=75)note='You are doing better than you think!';
-  return `<tr><td><b>${SCS[k]}</b><div class="tip">${SCN[k]}</div></td><td style="min-width:120px"><div class="bar"><i style="width:${p}%;background:${colr(p)}"></i></div><b>${p}%</b> <span class="tip">(${sc[k].c}/${sc[k].n})</span> <span class="band ${band(p)[0]}">${band(p)[1]}</span></td><td><span class="pill ${r}">${r==='R'?'Red':r==='A'?'Amber':'Green'}</span><div class="tip">${note}</div></td></tr>`;}).join('');
- const weak=Object.keys(sc).filter(k=>sc[k].p<75),strong=Object.keys(sc).filter(k=>sc[k].p>=75);
- const mis=[...new Set(S.mis.map(x=>x.m))];const nm=esc(S.name);
- let sum=`${nm} is working <b>${bt.toLowerCase()}</b> for this topic (overall mastery ${overall}%). They scored ${pre}/${NQ} in the pre-check and ${ex}/${NQ} in the exit check (${gain>0?'+':''}${gain}). `;
- sum+=LVROWS.map(([i,n])=>{const [c,t]=lvFirst(i);return `${n.replace(/^Level \d – /,'')}: ${c}/${t} first time`;}).join('; ')+'. ';
- const ext=typeof SUMX==='function'?SUMX():'';if(ext)sum+=ext+' ';
- if(strong.length)sum+=`Strongest area${strong.length>1?'s':''}: ${strong.map(k=>SCS[k].toLowerCase()).join(', ')}. `;
- if(mis.length)sum+=`Misconception${mis.length>1?'s':''} to address: ${mis.slice(0,2).map(m=>m.charAt(0).toLowerCase()+m.slice(1)).join('; ')}. `;
- sum+=weak.length?`Further practice is recommended for ${weak.map(k=>SCS[k].toLowerCase()).join(' and ')}.`:'All success criteria are secure – ready for an extension task.';
- const c=el('div',{class:'card',id:'report'});
- c.innerHTML=`<h2>📋 ${REPORT_TITLE}</h2>
- <div class="rhead"><span><b>Name:</b> ${nm}</span><span><b>Class:</b> ${esc(S.cls)}</span><span><b>Date:</b> ${new Date().toLocaleDateString('en-GB')}</span><span><b>Topic:</b> ${TOPIC_NAME}</span><span><b>Time taken:</b> ${mins} min</span></div>
- <div class="kpis">
-  <div class="kpi"><div class="l">Overall attainment</div><div class="v" style="color:${colr(overall)}">${overall}%</div><span class="band ${bc}">${bt}</span></div>
-  <div class="kpi"><div class="l">Pre-check (baseline)</div><div class="v">${pre}/${NQ}</div></div>
-  <div class="kpi"><div class="l">Exit check</div><div class="v">${ex}/${NQ}</div></div>
-  <div class="kpi"><div class="l">Progress</div><div class="v" style="color:${gain>0?'#2e7d32':gain<0?'#c62828':'#1d2433'}">${gain>0?'+':''}${gain}</div><div class="l">${prog}</div></div>
-  <div class="kpi"><div class="l">Hints used</div><div class="v">${S.hints.length}</div><div class="l">fewer hints = more independent</div></div></div>
- <h3>Mission performance</h3>
- <table class="sc"><tr><th>Level</th><th>Correct first time</th><th>Status</th></tr>${LVROWS.map(([i,n])=>{const [a,b]=lvFirst(i);const d=typeof LVDETAIL==='function'?LVDETAIL(i):'';return `<tr><td><b>${n}</b></td><td>${a} / ${b} items${d?`<div class="tip">${d}</div>`:''}</td><td>✅ Complete</td></tr>`;}).join('')}</table>
- <h3>Success criteria – attainment vs self-assessment</h3>
- <table class="sc"><tr><th>Success criterion</th><th>Mastery (first try)</th><th>My rating</th></tr>${rows}</table>
- <h3>Misconceptions to fix</h3>${mis.length?`<ul class="tight">${mis.map(m=>`<li>${m}</li>`).join('')}</ul>`:'<p>None detected – excellent! 🎉</p>'}
- <h3>Confidence check (exit)</h3><p>Sure but wrong: <b>${overconf}</b> · Correct but unsure: <b>${underconf}</b></p>
- <h3>Strengths</h3>${strong.length?`<ul class="tight">${strong.map(k=>`<li><b>${SCS[k]}:</b> ${SCN[k].replace('I can','Can')}</li>`).join('')}</ul>`:'<p>Keep going – every success criterion is still developing.</p>'}
- <h3>My next steps</h3>${weak.length?`<ul class="tight">${weak.map(k=>`<li><b>${SCS[k]}:</b> ${NEXT[k]}</li>`).join('')}</ul>`:`<p>All success criteria secure. Extension: <i>${EXTENSION}</i></p>`}
- <h3>Teacher summary</h3><div class="info">${sum}</div>
- <details><summary>Question-by-question detail (for teacher)</summary><table class="sc"><tr><th>Item</th><th>SC</th><th>First try</th></tr>
-  ${S.pre.map((x,i)=>`<tr><td>Pre-check ${i+1}: ${x.q} <span class="tip">(${x.conf})</span></td><td>${x.sc}</td><td>${x.ok?'✅':'❌'}</td></tr>`).join('')}
-  ${S.items.map(x=>`<tr><td>${x.label}</td><td>${x.sc}</td><td>${x.correct?'✅':'❌'}</td></tr>`).join('')}</table></details>
- <p class="tip">Attainment bands: 75%+ Above · 50–74% In line · below 50% Below expectations. Mastery counts first-attempt answers without hints. Progress = exit check − pre-check.</p>
- <div class="row noprint"><button class="btn" id="pr">🖨️ Print / Save as PDF</button><button class="btn green" id="dl">⬇️ Download report</button><button class="btn light" id="again">↺ Start again</button></div>`;
- main.appendChild(c);
- speak(`Well done ${S.name}. Your overall attainment is ${overall} percent, ${bt}. You improved from ${pre} to ${ex} out of ${NQ}.`);
- $('#pr').onclick=()=>window.print();
- $('#dl').onclick=()=>{const css=document.querySelector('style').textContent;const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Report – ${esc(S.name)}</title><style>${css}</style></head><body><main>${c.outerHTML}</main></body></html>`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=`${FILE_TAG}_Report_${S.cls}_${S.name}`.replace(/[^\w\-]+/g,'_')+'.html';document.body.appendChild(a);a.click();a.remove();};
- $('#again').onclick=()=>modal('↺ Start again?','This clears this student\'s results so a new student can begin.','Start again',()=>{S=freshState();save();go(0);});
-}
-
-/* ============ boot ============ */
-$('#tHub').onclick=()=>{location.href=HUB_LINK;};
-if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}}
-const SCREENS=[screenStart,()=>screenTest('pre'),screenVibrate,screenPitch,screenSpeed,screenSonar,()=>screenTest('exit'),screenReflect,screenReport];
-(function boot(){const i=S.stage|0;
- if(i>=1&&i<=7&&!(S.lv[i]&&S.lv[i].done))restartLevel(i);
- else if(i>=1&&i<=7&&S.lv[i]&&S.lv[i].done)go(i+1);
- else go(i>=0&&i<=8?i:0);})();
-</script>
-</body>
-</html>
+steps[0]();F.scrollTop=0;pos();
+</script></body></html>
