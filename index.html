@@ -37,7 +37,6 @@ body.play main{max-width:none;margin:0;padding:0}
 .flag{width:54px;height:36px;display:block;border-radius:5px;border:1px solid var(--line);overflow:hidden}.hf{display:inline-block;vertical-align:-3px;margin-right:9px}.hf .flag{width:33px;height:22px;border-radius:3px}
 .num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-size:1.15rem;font-weight:800}.tile .num,.tile b.rd{display:inline-grid}.tile span.num{color:#fff;font-size:1.15rem}.rd{color:var(--ok)!important;font-size:.85rem!important;white-space:nowrap}.dark .rd{color:#81c784!important}
 .ch{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px;text-decoration:none;color:inherit;min-height:52px}.ch span{flex:1;font-weight:600}.ch i{font-size:.8rem;color:var(--muted);font-style:normal;white-space:nowrap}.ch em{font-style:normal;color:var(--muted);font-size:1.3rem}.ch.ok{border-left:5px solid var(--ok)}
-.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}.vid{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.vid video{display:block;width:100%;aspect-ratio:9/16;max-height:72vh;border-radius:10px;background:#000}.vid b{display:block;margin:10px 2px 2px}.vid span{font-size:.86rem;color:var(--muted);margin-left:2px}
 button.tile{font:inherit;text-align:left;width:100%}.big{padding:22px 18px}.big .ic{font-size:38px}
 .term{margin:20px 0 8px;padding:6px 12px;background:var(--card);border-left:5px solid var(--brand);border-radius:8px;scroll-margin-top:90px}
 footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
@@ -90,9 +89,6 @@ const EMI={maths:[{code:'M1',title:'Algebraic expressions',desc:'Like terms, add
   {code:'2',title:'Mock Test 2',desc:'Physics and Maths · 40 questions · 40 minutes',ws:'nt/nt-mock-test-2.pdf',wsOnly:true}]};
 const EMSUBJ=[{id:'maths',name:'Maths',ic:'📐',desc:'Simulations & worksheets'},{id:'physics',name:'Physics',ic:'⚛️',desc:'Simulations & worksheets'},{id:'mock',name:'Mock tests',ic:'📝',desc:'Physics and Maths together'}];
 
-/* short videos: newest first */
-const VIDS=[{f:'terminal-velocity',title:'Why does a skydiver STOP getting faster?',desc:'Physics · Terminal velocity · with a question for you'}];
-
 const LIVE='https://iitshekar.github.io/';
 const FLAT={emirates:{subs:EMSUBJ,data:EMI,ask:'choose a subject',info:'Practice for the Emirates entrance exam. <b>No calculator</b>. Made by Shekar Reddy Sir; not official exam papers.'}};
 const OLD={'junior':'#/igcse','junior/y6':'#/igcse/y6/physics','junior/y7':'#/igcse/y7/physics','junior/y8':'#/igcse/y8/biology','junior/more':'#/igcse'};
@@ -111,8 +107,7 @@ function render(){
  if(c==='play'){if(!/^[a-z0-9-]+$/.test(y||'')){location.hash='#/';return;}
   app.innerHTML=`<a class="pback" href="${lastList}">⬅ SHEKAR SIR HUB</a><iframe class="pframe" src="${LIVE+y}/" title="Simulation" allow="camera; microphone; autoplay; fullscreen"></iframe>`;return;}
  const old=OLD[h.slice(0,2).join('/')]||OLD[c];if(old){location.replace(old);return;}
- if(!c){app.innerHTML=`<div class="info">👋 Welcome! Choose your <b>curriculum</b>, then your <b>year</b>, your <b>subject</b> and a <b>chapter</b>. Chapters marked ✅ are ready. New simulations and worksheets are added regularly.</div><h2>Choose your curriculum</h2>`+tiles(CUR,'#')+'<h2 style="margin-top:22px">Short videos</h2>'+tiles([{id:'videos',name:'Videos',ic:'🎬',desc:'Physics explained in 1 minute'}],'#')+'<h2 style="margin-top:22px">Entrance exam</h2>'+tiles([EXAM],'#');return;}
- if(c==='videos'){app.innerHTML=crumbs([['Home','#/'],['Videos']])+'<h2>🎬 Short videos</h2><div class="vids">'+VIDS.map(v=>`<div class="vid"><video controls playsinline preload="none" poster="videos/${v.f}.jpg" src="videos/${v.f}.mp4"></video><b>${v.title}</b><span>${v.desc}</span></div>`).join('')+'</div>';app.querySelectorAll('video').forEach(v=>v.onplay=()=>app.querySelectorAll('video').forEach(o=>{if(o!==v)o.pause();}));return;}
+ if(!c){app.innerHTML=`<div class="info">👋 Welcome! Choose your <b>curriculum</b>, then your <b>year</b>, your <b>subject</b> and a <b>chapter</b>. Chapters marked ✅ are ready. New simulations and worksheets are added regularly.</div><h2>Choose your curriculum</h2>`+tiles(CUR,'#')+'<h2 style="margin-top:22px">Entrance exam</h2>'+tiles([EXAM],'#');return;}
  const C=find(CUR.concat(EXAM),c);if(!C){location.hash='#/';return;}
  if(C.flat){if(!y){app.innerHTML=crumbs([['Home','#/'],[C.name]])+`<div class="info">${FLAT[c].info}</div><h2><span class="hf">${C.ic}</span>${C.name}: ${FLAT[c].ask}</h2>`+tiles(FLAT[c].subs,'#/'+c);return;}
   const Sb=find(FLAT[c].subs,y);if(!Sb){location.hash='#/'+c;return;}return topicList(FLAT[c].data[y]||[],crumbs([['Home','#/'],[C.name,'#/'+c],[Sb.name]]),`${C.name} · ${Sb.name}`);}
