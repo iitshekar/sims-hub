@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sims Hub – Shekar Reddy Sir</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1d2433;--muted:#5b6475;--brand:#c62828;--accent:#1565c0;--ok:#2e7d32;--line:#dde3ec;--soft:#f7f9fc}
+.dark{--bg:#10151f;--card:#1a2130;--ink:#e8edf5;--muted:#9aa6bb;--line:#2b3447;--soft:#222b3c;--accent:#5aa2ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--card);border-bottom:4px solid var(--brand);padding:12px 16px;position:sticky;top:0;z-index:5}
+header h1{font-size:1.15rem;margin:0}header .sub{font-size:.8rem;color:var(--muted)}
+main{max-width:860px;margin:0 auto;padding:14px 16px 40px}
+.crumbs{font-size:.85rem;color:var(--muted);margin:4px 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumbs a{color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer}
+h2{font-size:1.25rem;margin:.2em 0 .6em;color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;box-shadow:0 2px 10px rgba(20,30,60,.06);transition:transform .12s,border-color .12s;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+.tile:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tile .ic{font-size:30px}.tile b{display:block;font-size:1.05rem}.tile span{font-size:.85rem;color:var(--muted)}
+.tile.lock{opacity:.55;cursor:not-allowed}.tile.lock:hover{transform:none;border-color:var(--line)}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(20,30,60,.06)}
+.topic .t{font-weight:700;font-size:1.02rem}.topic .code{color:var(--brand);font-weight:800;margin-right:6px}
+.topic .d{font-size:.86rem;color:var(--muted);margin:2px 0 8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ws{background:var(--ok)}.btn:disabled,.btn.off{background:#9fb3c8;cursor:not-allowed}
+.soon{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);font-weight:700;border:1px solid var(--line)}
+.new{background:#e8f5e9;color:var(--ok);border-color:#a5d6a7}
+.info{background:var(--soft);border-left:5px solid var(--brand);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:.92rem}
+footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<header><h1>🔬 Sims Hub</h1><div class="sub">Interactive science simulations &amp; printable worksheets · Shekar Reddy Sir</div></header>
+<main id="app"></main>
+<script>
+'use strict';
+const tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData!==undefined?Telegram.WebApp:null;
+if(tg){try{tg.ready();tg.expand();if(tg.colorScheme==='dark')document.documentElement.classList.add('dark');}catch(e){}}
+else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');
+const inTG=!!(tg&&tg.initData);
+
+/* ---------- content map: curriculum → year → subject → term → topic ---------- */
+const CUR=[{id:'igcse',name:'IGCSE',ic:'🎓',desc:'Cambridge IGCSE · Years 9–10',open:true},{id:'cbse',name:'CBSE',ic:'🇮🇳',desc:'Coming soon'},{id:'icse',name:'ICSE',ic:'📘',desc:'Coming soon'}];
+const YEARS=[{id:'y9',name:'Year 9',ic:'9️⃣'},{id:'y10',name:'Year 10',ic:'🔟'}];
+const SUBJ=[{id:'physics',name:'Physics',ic:'⚛️',open:true},{id:'chemistry',name:'Chemistry',ic:'🧪'},{id:'maths',name:'Maths',ic:'📐'}];
+const T=(y,t,code,title,desc,x)=>Object.assign({y,t,code,title,desc},x||{});
+const TOPICS={physics:[
+ T('y9',1,'1.1','Physical quantities & measurement','Ruler, measuring cylinder, timing, scalars & vectors',{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html',isNew:true}),
+ T('y9',1,'1.2','Motion','Speed, velocity, acceleration, distance–time and speed–time graphs'),
+ T('y9',1,'1.3','Mass and weight','Mass, weight and gravitational field strength'),
+ T('y9',1,'1.4','Density','Density of regular and irregular objects, floating and sinking',{sim:'https://iitshekar.github.io/density-lab/',simNote:'earlier version'}),
+ T('y9',2,'1.5','Forces','Effects of forces, turning effect, centre of gravity'),
+ T('y9',2,'1.6','Momentum','Momentum, impulse and collisions'),
+ T('y9',2,'1.7','Energy, work and power','Energy stores, work done, power, efficiency, energy resources'),
+ T('y9',2,'1.8','Pressure','Pressure on surfaces and in liquids'),
+ T('y9',3,'2.1','Kinetic particle model of matter','States of matter, particle model, gases and pressure'),
+ T('y9',3,'2.2','Thermal properties & temperature','Thermal expansion, specific heat capacity, melting and boiling'),
+ T('y9',3,'2.3','Transfer of thermal energy','Conduction, convection and radiation'),
+ T('y10',1,'3.1','General properties of waves','Transverse and longitudinal waves, wave equation'),
+ T('y10',1,'3.2','Light','Reflection, refraction, lenses and dispersion'),
+ T('y10',1,'3.3','Electromagnetic spectrum','Regions of the EM spectrum, uses and dangers'),
+ T('y10',1,'3.4','Sound','Sound waves, speed of sound, echoes and ultrasound'),
+ T('y10',2,'4.1','Simple magnetism','Magnets, magnetic fields and magnetic materials'),
+ T('y10',2,'4.2','Electrical quantities','Charge, current, voltage, resistance, electrical energy and power'),
+ T('y10',2,'4.3','Electric circuits','Series and parallel circuits, potential dividers'),
+ T('y10',2,'4.4','Electrical safety','Hazards, fuses, circuit breakers and earthing'),
+ T('y10',2,'4.5','Electromagnetic effects','Electromagnetic induction, motors, generators, transformers'),
+ T('y10',3,'5.1','The nuclear model of the atom','Atom structure, nucleons, isotopes'),
+ T('y10',3,'5.2','Radioactivity','Alpha, beta, gamma, half-life and safety'),
+ T('y10',3,'6.1','Earth and the Solar System','Earth, Moon, Sun and the planets'),
+ T('y10',3,'6.2','Stars and the Universe','Life cycle of stars, galaxies and the Big Bang')]};
+
+/* ---------- router ---------- */
+const app=document.getElementById('app');
+const find=(a,id)=>a.find(x=>x.id===id);
+function crumbs(parts){return '<div class="crumbs">'+parts.map((p,i)=>i<parts.length-1?`<a href="${p[1]}">${p[0]}</a> ›`:`<span>${p[0]}</span>`).join(' ')+'</div>';}
+function tiles(list,base){return '<div class="grid">'+list.map(x=>x.open===false||(x.open===undefined&&x.lockedTile)?'':'').join('')+list.map(x=>{const lock=x.lock;return lock?`<div class="tile lock"><div class="ic">${x.ic}</div><div><b>${x.name}</b><span>🔒 ${x.desc||'Coming soon'}</span></div></div>`:`<a class="tile" href="${base}/${x.id}"><div class="ic">${x.ic}</div><div><b>${x.name}</b><span>${x.desc||''}</span></div></a>`;}).join('')+'</div>';}
+function render(){
+ const h=(location.hash||'#/').replace(/^#\/?/,'').split('/').filter(Boolean);
+ const [c,y,s,t]=h;window.scrollTo(0,0);
+ if(tg){try{h.length?tg.BackButton.show():tg.BackButton.hide();}catch(e){}}
+ if(!c){app.innerHTML=`<div class="info">👋 Welcome! Choose your curriculum, year, subject and term, then open a <b>simulation</b> or a printable <b>worksheet</b>. New topics are added regularly.</div><h2>Choose your curriculum</h2>`+tiles(CUR.map(x=>({...x,lock:!x.open})),'#');return;}
+ const C=find(CUR,c);if(!C||!C.open){location.hash='#/';return;}
+ if(!y){app.innerHTML=crumbs([['Home','#/'],[C.name]])+`<h2>${C.name}: choose your year</h2>`+tiles(YEARS.map(x=>({...x,desc:'Terms 1–3'})),'#/'+c);return;}
+ const Y=find(YEARS,y);if(!Y){location.hash='#/'+c;return;}
+ if(!s){app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name]])+`<h2>${Y.name}: choose a subject</h2>`+tiles(SUBJ.map(x=>({...x,lock:!x.open,desc:x.open?'Simulations & worksheets':'Coming soon'})),`#/${c}/${y}`);return;}
+ const Sb=find(SUBJ,s);if(!Sb||!Sb.open){location.hash=`#/${c}/${y}`;return;}
+ const tops=TOPICS[s].filter(x=>x.y===y);
+ if(!t){app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name]])+`<h2>${Y.name} ${Sb.name}: choose a term</h2>`+tiles([1,2,3].map(n=>{const k=tops.filter(x=>x.t===n),r=k.filter(x=>x.sim).length;return {id:'t'+n,name:'Term '+n,ic:['1️⃣','2️⃣','3️⃣'][n-1],desc:`${k.length} topics · ${r} ready`};}),`#/${c}/${y}/${s}`);return;}
+ const n=+t.replace('t','');const list=tops.filter(x=>x.t===n);
+ app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name,`#/${c}/${y}/${s}`],['Term '+n]])+`<h2>${Y.name} ${Sb.name} · Term ${n}</h2>`+list.map(x=>`<div class="topic"><div class="t"><span class="code">${x.code}</span>${x.title} ${x.isNew?'<span class="soon new">NEW</span>':''}${!x.sim&&!x.ws?'<span class="soon">🔒 Coming soon</span>':''}</div><div class="d">${x.desc}</div><div class="btns">
+  ${x.sim?`<button class="btn" data-sim="${x.sim}">▶️ Simulation${x.simNote?' <small>('+x.simNote+')</small>':''}</button>`:'<span class="btn off">▶️ Simulation</span>'}
+  ${x.ws?`<button class="btn ws" data-ws="${x.ws}">🖨️ Worksheet</button>`:'<span class="btn off">🖨️ Worksheet</span>'}</div></div>`).join('');
+ app.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const u=b.dataset.sim;location.href=u;});
+ app.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const u=new URL(b.dataset.ws,location.href).href;if(inTG){try{tg.openLink(u);return;}catch(e){}}window.open(u,'_blank');});
+}
+if(tg){try{tg.BackButton.onClick(()=>history.back());}catch(e){}}
+window.addEventListener('hashchange',render);render();
+</script>
+<footer>© Shekar Reddy Sir · WhatsApp +971 58 160 8369 · <a href="https://t.me/iitshekar_sims" style="color:inherit">t.me/iitshekar_sims</a></footer>
+</body>
+</html>
