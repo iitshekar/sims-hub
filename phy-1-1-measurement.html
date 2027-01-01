@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.1 Measurement – IGCSE Physics Simulation</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1d2433;--muted:#5b6475;--brand:#c62828;--accent:#1565c0;--ok:#2e7d32;--bad:#c62828;--warn:#e67e00;--line:#dde3ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+svg text{font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+header{background:#fff;border-bottom:4px solid var(--brand);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;z-index:30}
+header h1{font-size:1.15rem;margin:0}
+header .sub{font-size:.8rem;color:var(--muted)}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.toggles button{border:1px solid var(--line);background:#f7f9fc;border-radius:99px;padding:6px 12px;font-size:.85rem;cursor:pointer}
+.toggles button.off{opacity:.55;text-decoration:line-through}
+#steps{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:29}
+#steps span{font-size:.75rem;padding:4px 10px;border-radius:99px;background:#eef1f6;color:var(--muted)}
+#steps span.done{background:#e3f2e5;color:var(--ok)}
+#steps span.now{background:var(--brand);color:#fff;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(20,30,60,.07);padding:18px}
+.grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,1fr);gap:16px;align-items:start}
+.grid.wide{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+@media(max-width:820px){.grid,.grid.wide{grid-template-columns:1fr}}
+h2{margin:.1em 0 .4em;font-size:1.3rem;color:var(--brand)}
+h3{margin:.2em 0 .3em}
+.lead{color:var(--muted)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;cursor:pointer;font-weight:600}
+.btn:disabled{background:#9fb3c8!important;color:#fff!important;cursor:not-allowed}
+.btn.green{background:var(--ok)}
+.btn.light{background:#eef3fa;color:var(--accent)}
+.btn.red{background:var(--bad)}
+.btn.on{background:#f9a825;color:#3a2a00}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+input[type=text]{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;width:100%}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+#scopeCard{padding:8px;position:sticky;top:120px}
+#scope{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;margin:auto;touch-action:none;border-radius:10px}
+#scope .part .real{opacity:0;transition:opacity .4s}
+#scope .part.placed .real{opacity:1}
+#scope .part.placed .ghost{display:none}
+#scope .ghost{fill:rgba(120,130,150,.07);stroke:#8a94a6;stroke-dasharray:5 4;stroke-width:1.5}
+#scope .part.glow .ghost{stroke:#ffb300;stroke-dasharray:none;animation:blink .5s 6 alternate}
+#scope .lab{display:none;font-size:12px;font-weight:600;fill:#263238}
+#scope .lab line{stroke:#546e7a;stroke-width:1}
+#scope .lab.on{display:block}
+#scope.nolabels .lab{display:none}
+#scope .mg.glow .ghost{display:block!important}
+@keyframes blink{from{stroke-width:1.5}to{stroke-width:6}}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:12px 0}
+.piece{background:#fafbfd;border:2px solid var(--line);border-radius:10px;padding:6px;text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;font-size:.82rem;font-weight:600}
+.piece:hover{border-color:#90caf9}
+.piece.sel{border-color:var(--accent);background:#e3f2fd}
+.piece .ico{width:100%;height:46px;display:block;margin-bottom:3px;pointer-events:none}
+.dragghost{position:fixed;pointer-events:none;z-index:100;transform:translate(-50%,-50%) scale(1.1);opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.25);width:105px}
+.msg{min-height:1.6em;font-weight:600;padding:6px 10px;border-radius:8px}
+.msg.good{background:#e8f5e9;color:var(--ok)}
+.msg.bad{background:#fdecea;color:var(--bad)}
+.msg.info{background:#e3f2fd;color:var(--accent)}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.85rem;margin:6px 0}
+.chain span{background:#e8f5e9;color:var(--ok);padding:3px 8px;border-radius:99px;font-weight:600}
+.chain span.q{background:#fff3e0;color:var(--warn)}
+.mcq .q{font-weight:700;font-size:1.05rem;margin:6px 0 10px}
+.mcq .fig svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto 8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.98rem;cursor:pointer;font-family:inherit;color:inherit}
+.opt:hover:not(:disabled){border-color:#90caf9;background:#f5faff}
+.opt b{display:inline-block;width:1.6em;color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:#e3f2fd}
+.opt.right{border-color:var(--ok);background:#e8f5e9}
+.opt.wrong{border-color:var(--bad);background:#fdecea;opacity:.75;cursor:not-allowed}
+.fb{margin-top:8px;padding:8px 10px;border-radius:8px;display:none}
+.fb.good,.fb.bad,.fb.hint{display:block}
+.fb.good{background:#e8f5e9;color:var(--ok)}
+.fb.bad{background:#fdecea;color:var(--bad)}
+.fb.hint{background:#fff8e1;color:#8a5a00}
+.conf{margin-top:10px;display:none}
+.conf.show{display:block}
+.conf button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;margin:3px;cursor:pointer;font:inherit}
+.conf button.sel{border-color:var(--accent);background:#e3f2fd}
+.info{background:#f7f9fc;border-left:5px solid var(--brand);border-radius:8px;padding:10px 14px;margin:10px 0}
+.sandbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border:2px dashed #ffb74d;border-radius:12px;background:#fffaf0;margin:10px 0}
+#beam{width:80px;cursor:grab;touch-action:none}
+.locked{opacity:.35;pointer-events:none;filter:grayscale(.7)}
+.sim{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+input[type=range]{width:100%}
+.readout{background:#f7f9fc;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.95rem}
+.checks{font-size:.9rem;color:var(--muted);margin-top:6px}
+.checks .yes{color:var(--ok);font-weight:600}
+.rag{display:flex;gap:6px;margin:6px 0 14px}
+.rag button{flex:1;border:2px solid var(--line);border-radius:10px;padding:8px;background:#fff;cursor:pointer;font-weight:600;font:inherit}
+.rag button.r.sel{background:#ef5350;color:#fff;border-color:#ef5350}
+.rag button.a.sel{background:#ffb300;color:#fff;border-color:#ffb300}
+.rag button.g.sel{background:#43a047;color:#fff;border-color:#43a047}
+.tip{font-size:.85rem;color:var(--muted)}
+.complete{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:12px;padding:12px 14px;margin:10px 0}
+.complete b{color:var(--ok)}
+.lockmsg{font-size:.85rem;color:var(--muted);margin-top:6px}
+.rotrow{display:none}
+.rotrow.show{display:flex}
+.stat{font-size:.92rem;color:var(--muted)}
+.stat b{color:var(--ink)}
+.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border:3px solid var(--ok);color:var(--ok);font-weight:800;font-size:1.6rem;padding:12px 24px;border-radius:14px;box-shadow:0 6px 20px rgba(20,30,60,.2);text-align:center;white-space:nowrap;animation:pop .45s ease-out;z-index:5}
+.banner small{display:block;font-size:.9rem;color:var(--ink);font-weight:600}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.wrapR{position:relative}
+.eyeview{width:100%;max-width:300px;display:block;margin:6px auto}
+.modal{position:fixed;inset:0;background:rgba(20,30,60,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.modal .box{background:#fff;border-radius:14px;padding:20px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .box h3{color:var(--brand)}
+
+.numin{width:130px;padding:9px;font-size:1.05rem;border:2px solid var(--line);border-radius:8px;font-family:inherit}
+.numq{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bin{min-height:150px;border:2px dashed #90caf9;border-radius:12px;padding:10px;background:#fafbfd}
+.bin h3{margin:0 0 6px;font-size:1rem}
+.vchip{display:inline-block;padding:9px 14px;border-radius:99px;background:#e3f2fd;color:var(--accent);font-weight:700;margin:4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.vchip.sel{outline:3px solid #f9a825}.vchip.ok{background:#e8f5e9;color:var(--ok);cursor:default}
+.watch{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.2rem;font-weight:800;text-align:center;background:#1d2433;color:#7CFC98;border-radius:10px;padding:8px;margin-top:8px}
+.mcq .fig{margin-bottom:6px}
+/* report */
+#report h2{margin-top:0}
+.rhead{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:.95rem;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{background:#f7f9fc;border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.kpi .v{font-size:1.5rem;font-weight:800}
+.kpi .l{font-size:.8rem;color:var(--muted)}
+.band{display:inline-block;white-space:nowrap;font-size:.8rem;padding:3px 10px;border-radius:99px;font-weight:700;color:#fff}
+.band.above{background:#2e7d32}.band.inline{background:#1565c0}.band.below{background:#c62828}
+table.sc{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+table.sc td,table.sc th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.bar{height:12px;background:#eceff4;border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:99px}
+.pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;font-weight:700}
+.pill.R{background:#ef5350;color:#fff}.pill.A{background:#ffb300;color:#fff}.pill.G{background:#43a047;color:#fff}
+ul.tight{margin:4px 0;padding-left:20px}
+details{margin-top:10px}
+@media print{header,#steps,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <pattern id="bricks" width="30" height="16" patternUnits="userSpaceOnUse"><rect width="30" height="16" fill="#c4583a"/><path d="M0 0H30M0 8H30M15 0V8M0 8V16M30 8V16" stroke="#f1d8c8" stroke-width="1.6"/></pattern>
+ <pattern id="wood" width="60" height="16" patternUnits="userSpaceOnUse"><rect width="60" height="16" fill="#8a5a36"/><path d="M0 15H60M30 0V15" stroke="#6b4426" stroke-width="2"/></pattern>
+ <pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#c58b4b"/><path d="M0 6 Q6 3 12 6" stroke="#a46c33" stroke-width="1.2" fill="none"/></pattern>
+ <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e3e8f0"/><line x1="0" y1="0" x2="0" y2="8" stroke="#7d8aa8" stroke-width="2.5"/></pattern>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eef8ff"/></linearGradient>
+ <linearGradient id="armySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb0c2"/><stop offset="1" stop-color="#dfe5ea"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9f6ff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#b9d9ef"/></linearGradient>
+ <linearGradient id="tubeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26a69a"/><stop offset=".5" stop-color="#4db6ac"/><stop offset="1" stop-color="#00897b"/></linearGradient>
+ <radialGradient id="tableGlow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".6" stop-color="#ffd84d" stop-opacity=".45"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vignette"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+ <filter id="glowY" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffd000" flood-opacity=".9"/></filter>
+</defs></svg>
+<header>
+  <div>
+    <h1>📏 Measurement Lab: Length, Volume, Time &amp; Vectors</h1>
+    <div class="sub">IGCSE Physics (0625) · Year 9 · Term 1 · Topic 1.1 Physical quantities &amp; measurement techniques</div>
+  </div>
+  <div class="toggles noprint">
+    <button id="tHub" title="Back to Sims Hub">⬅ Sims Hub</button>
+    <button id="tSound" title="Sound effects">🔊 Sound</button>
+    <button id="tVoice" title="Read explanations aloud">🗣️ Voice</button>
+    <button id="tRestart" title="Restart this level">↺ Restart level</button>
+    <button id="tReset" title="Start the whole activity again">⟲ Reset all</button>
+  </div>
+</header>
+<div id="steps"></div>
+<main id="main"></main>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={},html=''){const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k]);}if(html)e.innerHTML=html;return e;}
+function S_(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function T_(p,x,y,t,a){const e=S_('text',Object.assign({x,y},a||{}),p);e.textContent=t;return e;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const normDeg=a=>((a%360)+360)%360;
+const fmtT=s=>{s=Math.round(s);return s<60?`${s} s`:`${Math.floor(s/60)} min ${s%60} s`;};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function svgPtOf(svg,cx,cy){const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function animateVal(dur,fn,done){const t0=performance.now();const st=t=>{const k=clamp((t-t0)/dur,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(st);else done&&done();};requestAnimationFrame(st);}
+function svgDrag(svg,target,{start,move,end}){target.addEventListener('pointerdown',e=>{if(start&&start(e)===false)return;e.preventDefault();const p0=svgPtOf(svg,e.clientX,e.clientY);
+  const mv=ev=>{const p=svgPtOf(svg,ev.clientX,ev.clientY);move(p.x-p0.x,p.y-p0.y,p);};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);end&&end();};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});}
+
+/* ============ state (saved, so a refresh never skips ahead) ============ */
+const KEY='simsHub.igcse.phy.1-1.v1';
+function freshState(){return {stage:0,name:'',cls:'',start:0,end:0,pre:[],exit:[],items:[],mis:[],hints:[],refl:{},lv:{}};}
+let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!S||typeof S!=='object'||!Array.isArray(S.items))S=freshState();
+let soundOn=true,voiceOn=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function record(sc,correct,label){S.items.push({lv:S.stage,sc,correct:!!correct,label});save();}
+function misc(m){if(m&&!S.mis.some(x=>x.m===m))S.mis.push({lv:S.stage,m});save();}
+function useHint(){S.hints.push(S.stage);save();}
+
+/* ============ sound (Web Audio, no files) ============ */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,{type='sine',vol=.2,t=0,f2=null}={}){const c=ac();if(!c||!soundOn)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.05);}
+const SFX={
+ click(){tone(660,.07,{vol:.12});},
+ pick(){tone(520,.06,{vol:.12,type:'triangle'});},
+ snap(){tone(420,.08,{vol:.2,type:'triangle'});tone(840,.14,{vol:.15,t:.06});},
+ correct(){tone(660,.15,{vol:.2});tone(880,.28,{vol:.2,t:.12});},
+ wrong(){tone(190,.25,{type:'square',vol:.07});tone(140,.3,{type:'square',vol:.07,t:.13});},
+ zap(){tone(1200,.25,{f2:500,vol:.1,type:'triangle'});},
+ shine(){[880,1100,1320,1760].forEach((f,i)=>tone(f,.16,{vol:.07,t:i*.07}));},
+ click2(){tone(300,.05,{vol:.15,type:'square'});},
+ fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,{vol:.16,type:'triangle',t:i*.13}));tone(1047,.7,{vol:.14,t:.55});}
+};
+/* voice */
+let voice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();if(!voiceOn||!t)return;const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));if(voice)u.voice=voice;u.rate=.95;speechSynthesis.speak(u);}
+$('#tSound').onclick=()=>{soundOn=!soundOn;$('#tSound').classList.toggle('off',!soundOn);if(soundOn)SFX.click();};
+$('#tVoice').onclick=()=>{voiceOn=!voiceOn;$('#tVoice').classList.toggle('off',!voiceOn);if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();};
+
+/* ============ steps bar + level locking ============ */
+const STEPS=['Start','Pre-check','1 Ruler','2 Cylinder','3 Timing','4 Vectors','Exit check','Reflect','Report'];
+function setStep(i){$('#steps').innerHTML=STEPS.map((s,j)=>`<span class="${j<i?'done':j===i?'now':''}">${j<i?'✓ ':j>i?'🔒 ':''}${s}</span>`).join('');window.scrollTo({top:0,behavior:'smooth'});
+ $('#tRestart').style.display=(i>=1&&i<=6)?'':'none';}
+const main=$('#main');
+let cleanups=[];const onClean=f=>cleanups.push(f);
+function clear(){main.innerHTML='';if('speechSynthesis' in window)speechSynthesis.cancel();cleanups.forEach(f=>{try{f();}catch(e){}});cleanups=[];}
+function go(i){S.stage=i;save();clear();setStep(i);SCREENS[i]();}
+/* restarting a level wipes only that level's data, then starts it fresh */
+function purge(i){S.items=S.items.filter(x=>x.lv!==i);S.mis=S.mis.filter(x=>x.lv!==i);S.hints=S.hints.filter(x=>x!==i);delete S.lv[i];if(i===1)S.pre=[];if(i===6)S.exit=[];if(i===7)S.refl={};}
+function restartLevel(i){purge(i);go(i);}
+function modal(title,text,yes,onYes){const m=el('div',{class:'modal'},`<div class="box"><h3>${title}</h3><p>${text}</p><div class="row"><button class="btn light" data-a="n">Cancel</button><button class="btn red" data-a="y">${yes}</button></div></div>`);document.body.appendChild(m);
+ m.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a&&e.target!==m)return;m.remove();if(a==='y')onYes();};}
+$('#tRestart').onclick=()=>modal('↺ Restart this level?','Your work in this level will be cleared. Earlier levels are kept.','Restart level',()=>restartLevel(S.stage));
+$('#tReset').onclick=()=>modal('⟲ Reset everything?','This clears all levels, the reflection and the report card, and goes back to the start.','Reset all',()=>{S=freshState();save();go(0);});
+/* "level complete" box: the only way forward */
+function levelDone(box,text,nextLabel){S.lv[S.stage]=Object.assign(S.lv[S.stage]||{},{done:true});save();SFX.fanfare();
+ box.insertAdjacentHTML('beforeend',`<div class="complete">✅ <b>${STEPS[S.stage]} complete!</b> ${text||''}</div><div class="row"><button class="btn green" id="nextLv">${nextLabel||('Unlock '+STEPS[S.stage+1]+' ➜')}</button></div>`);
+ const b=$('#nextLv');b.onclick=()=>go(S.stage+1);b.scrollIntoView({behavior:'smooth',block:'center'});}
+function lvData(){return S.lv[S.stage]=S.lv[S.stage]||{};}
+
+/* ============ success criteria ============ */
+const SCN={SC1:'I can measure length and volume accurately using a ruler and a measuring cylinder.',SC2:'I can measure time intervals and use multiples to find an accurate average (e.g. the period of a pendulum, the thickness of one sheet).',SC3:'I can identify scalar and vector quantities.',SC4:'I can find the resultant of two vectors at right angles by calculation or scale drawing.'};
+const SCS={SC1:'Length & volume',SC2:'Timing & multiples',SC3:'Scalars & vectors',SC4:'Resultant of two vectors'};
+
+/* ============ MCQ component ============ */
+function mcq(box,q,{mode='learn',label='',onDone,title=''}={}){
+ box.innerHTML='';const w=el('div',{class:'mcq'});
+ if(title)w.appendChild(el('div',{class:'tip'},title));
+ w.appendChild(el('div',{class:'q'},q.q));
+ if(q.fig)w.appendChild(el('div',{class:'fig'},q.fig));
+ const list=el('div',{class:'opts'}),fb=el('div',{class:'fb'});let first=true,done=false,hinted=false,chosen=null,conf=null;
+ const opts=shuffle(q.opts);let ready=()=>{};
+ const confBox=el('div',{class:'conf'},'<div class="tip">How sure are you?</div>');
+ const nextBtn=el('button',{class:'btn',disabled:''},'Next ➜');
+ opts.forEach((o,i)=>{const b=el('button',{class:'opt'},`<b>${'ABCD'[i]}</b>${o.t}`);
+  b.onclick=()=>{if(done||b.disabled)return;
+   if(mode==='test'){list.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');chosen=o;SFX.click();confBox.classList.add('show');ready();return;}
+   if(o.ok){done=true;b.classList.add('right');SFX.correct();fb.className='fb good';fb.innerHTML='✅ Correct!'+(first?'':' (on a second try – keep going!)')+(q.why?' '+q.why:'');
+    record(q.sc,first&&!hinted,label||q.q);setTimeout(()=>onDone&&onDone(first&&!hinted),q.why?1900:1100);}
+   else{first=false;b.classList.add('wrong');b.disabled=true;SFX.wrong();misc(o.mis);fb.className='fb bad';fb.innerHTML='❌ '+(o.fb||'Not quite – think again and try another answer.');}
+  };list.appendChild(b);});
+ w.appendChild(list);
+ if(mode==='test'){
+  [['sure','😀 Sure'],['unsure','🤔 Unsure'],['guess','🎲 Guessing']].forEach(([v,t])=>{const c=el('button',{},t);c.onclick=()=>{confBox.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');conf=v;SFX.click();ready();};confBox.appendChild(c);});
+  w.appendChild(confBox);const r=el('div',{class:'row'});r.appendChild(nextBtn);w.appendChild(r);
+  ready=()=>{nextBtn.disabled=!(chosen&&conf);};
+  nextBtn.onclick=()=>{if(!chosen||!conf)return;onDone({ok:!!chosen.ok,conf,mis:chosen.mis,ans:chosen.t});};
+ }else{
+  w.appendChild(fb);
+  if(q.hint){const hb=el('button',{class:'btn light'},'💡 Hint');hb.onclick=()=>{if(hinted||done)return;hinted=true;useHint();fb.className='fb hint';fb.innerHTML='💡 '+q.hint;hb.disabled=true;};const r=el('div',{class:'row'});r.appendChild(hb);w.appendChild(r);}
+ }
+ box.appendChild(w);
+}
+function quizSeq(box,qs,{title,labelPre,onAll}){let i=0;const show=()=>{if(i>=qs.length){onAll();return;}mcq(box,qs[i],{title:`${title} – question ${i+1} of ${qs.length}`,label:labelPre+qs[i].q.replace(/<[^>]+>/g,''),onDone:()=>{i++;show();}});};show();}
+
+/* ============ pre-check & exit check ============ */
+const PRE=[
+ {sc:'SC1',q:'Which instrument is best for measuring the volume of a liquid?',opts:[{t:'Measuring cylinder',ok:1},{t:'Metre rule'},{t:'Top-pan balance',mis:'Confuses volume with mass'},{t:'Stopwatch'}]},
+ {sc:'SC1',q:'When you read a measuring cylinder, where should you read the scale?',opts:[{t:'At the bottom of the meniscus, with your eye level with it',ok:1},{t:'At the top edge where the water touches the glass',mis:'Reads the top of the meniscus instead of the bottom'},{t:'From above, looking down into the cylinder',mis:'Does not keep the eye level with the reading (parallax)'},{t:'Anywhere – it makes no difference'}]},
+ {sc:'SC2',q:'A student times <b>20 swings</b> of a pendulum and gets <b>30.0 s</b>. What is the period (time for one swing)?',opts:[{t:'1.5 s',ok:1},{t:'30.0 s',mis:'Forgets to divide by the number of swings'},{t:'600 s',mis:'Multiplies instead of dividing by the number of swings'},{t:'0.67 s',mis:'Divides the wrong way round (swings ÷ time)'}]},
+ {sc:'SC2',q:'Why do we measure the thickness of <b>100 sheets</b> of paper instead of just one?',opts:[{t:'One sheet is too thin to measure accurately with a ruler, so we measure many and divide',ok:1},{t:'Because 100 sheets are heavier'},{t:'To make the paper thicker',fb:''},{t:'A ruler can only measure big numbers'}]},
+ {sc:'SC3',q:'Which of these is a <b>vector</b> quantity?',opts:[{t:'Force',ok:1},{t:'Mass',mis:'Thinks mass is a vector'},{t:'Time'},{t:'Temperature'}]},
+ {sc:'SC4',q:'Two forces act on a box: <b>3 N east</b> and <b>4 N north</b>. What is the size of the resultant force?',opts:[{t:'5 N',ok:1},{t:'7 N',mis:'Adds perpendicular vectors like scalars'},{t:'1 N',mis:'Subtracts perpendicular vectors'},{t:'12 N'}]}
+];
+const EXIT=[
+ {sc:'SC1',q:'The end of a ruler is worn, so a pencil is lined up with the <b>1.0 cm</b> mark. Its tip is at <b>7.6 cm</b>. How long is the pencil?',fig:rulerFig(1.0,7.6),opts:[{t:'6.6 cm',ok:1},{t:'7.6 cm',mis:'Forgets to subtract the starting reading (zero error)'},{t:'8.6 cm',mis:'Adds the starting reading instead of subtracting it'},{t:'1.0 cm'}]},
+ {sc:'SC1',q:'Water in a measuring cylinder reads <b>35 cm³</b>. A stone is added and the reading becomes <b>48 cm³</b>. What is the volume of the stone?',opts:[{t:'13 cm³',ok:1},{t:'48 cm³',mis:'Uses the final reading as the object\'s volume'},{t:'83 cm³',mis:'Adds the readings instead of subtracting them'},{t:'35 cm³'}]},
+ {sc:'SC2',q:'A stopwatch shows <b>16.4 s</b> for <b>10 oscillations</b> of a pendulum. What is the period?',opts:[{t:'1.64 s',ok:1},{t:'16.4 s',mis:'Forgets to divide by the number of swings'},{t:'164 s',mis:'Multiplies instead of dividing by the number of swings'},{t:'0.61 s',mis:'Divides the wrong way round (swings ÷ time)'}]},
+ {sc:'SC2',q:'Why is timing just <b>one</b> swing of a pendulum less accurate than timing ten?',opts:[{t:'Your reaction time is large compared with one short swing; over ten swings the same error is shared out',ok:1},{t:'The pendulum swings faster the first time'},{t:'Stopwatches cannot show small times'},{t:'It is not less accurate',mis:'Does not see the effect of reaction time on short intervals'}]},
+ {sc:'SC3',q:'Which list contains <b>only vectors</b>?',opts:[{t:'Displacement, velocity, force',ok:1},{t:'Distance, speed, mass',mis:'Confuses distance/speed with displacement/velocity'},{t:'Force, time, weight',mis:'Thinks time is a vector'},{t:'Energy, acceleration, mass'}]},
+ {sc:'SC4',q:'Forces of <b>5 N</b> and <b>12 N</b> act at right angles to each other. What is the size of the resultant?',opts:[{t:'13 N',ok:1},{t:'17 N',mis:'Adds perpendicular vectors like scalars'},{t:'7 N',mis:'Subtracts perpendicular vectors'},{t:'60 N'}]}
+];
+function wedge(cx,cy,r,a1,a2,sw){return `M ${cx} ${cy} L ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)} A ${r} ${r} 0 0 ${sw} ${cx+r*Math.cos(a2)} ${cy+r*Math.sin(a2)} Z`;}
+function arrow(g,x,y,a,c,s=10){S_('path',{d:`M ${s} 0 L ${-s*.75} ${-s*.7} L ${-s*.35} 0 L ${-s*.75} ${s*.7} Z`,fill:c,transform:`translate(${x} ${y}) rotate(${deg(a)})`},g);}
+function rulerFig(a,b){const s=S_('svg',{viewBox:'0 0 420 110'});S_('rect',{width:420,height:110,rx:10,fill:'#f7f9fc'},s);
+ S_('rect',{x:10,y:55,width:400,height:40,fill:'#fff3c4',stroke:'#c9a227'},s);
+ for(let mm=0;mm<=90;mm++){const x=20+mm*4.3,h=mm%10===0?18:mm%5===0?12:7;S_('line',{x1:x,y1:55,x2:x,y2:55+h,stroke:'#333','stroke-width':1},s);if(mm%10===0)T_(s,x,88,String(mm/10),{'text-anchor':'middle','font-size':11});}
+ const x1=20+a*43,x2=20+b*43;S_('rect',{x:x1,y:36,width:x2-x1-14,height:16,fill:'#ffb300',stroke:'#8d6e00'},s);S_('path',{d:`M ${x2-14} 36 L ${x2} 44 L ${x2-14} 52 Z`,fill:'#f5d7a1',stroke:'#8d6e00'},s);S_('rect',{x:x1,y:36,width:8,height:16,fill:'#e57373'},s);
+ T_(s,400,104,'cm',{'text-anchor':'end','font-size':10,fill:'#555'});return s.outerHTML;}
+
+/* ============ numeric answer component ============ */
+/* first try correct (and no hint) counts for mastery; 3 wrong tries → answer shown */
+function numCheck(box,{q,unit,ans,tol,sc,label,hint,wrongFb,why,onOk,accept}){
+ const w=el('div',{class:'mcq numq'});w.innerHTML=`<div class="q">${q}</div><div class="row"><input type="number" step="any" inputmode="decimal" class="numin" aria-label="answer"> <b>${unit||''}</b><button class="btn">✔ Check</button>${hint?'<button class="btn light hb">💡 Hint</button>':''}</div><div class="fb"></div>`;
+ box.appendChild(w);const inp=w.querySelector('.numin'),btn=w.querySelector('.btn'),fb=w.querySelector('.fb'),hb=w.querySelector('.hb');let tries=0,hinted=false,done=false;
+ if(hb)hb.onclick=()=>{if(hinted||done)return;hinted=true;useHint();fb.className='fb hint';fb.innerHTML='💡 '+hint;hb.disabled=true;};
+ const check=()=>{if(done)return;const v=parseFloat(inp.value);if(isNaN(v)){fb.className='fb bad';fb.innerHTML='Type a number first.';return;}
+  tries++;const ok=accept?accept(v):Math.abs(v-ans)<=tol+1e-9;
+  if(ok){done=true;inp.disabled=true;btn.disabled=true;if(hb)hb.disabled=true;SFX.correct();fb.className='fb good';fb.innerHTML='✅ Correct!'+(why?' '+why:'');record(sc,tries===1&&!hinted,label);setTimeout(()=>onOk&&onOk(v),900);}
+  else if(tries>=3){done=true;inp.disabled=true;btn.disabled=true;if(hb)hb.disabled=true;SFX.wrong();fb.className='fb bad';fb.innerHTML=`❌ The answer is <b>${ans} ${unit||''}</b>. ${why||''}`;record(sc,false,label);
+   const c=el('button',{class:'btn'},'Continue ➜');c.onclick=()=>{c.remove();onOk&&onOk(ans);};w.appendChild(el('div',{class:'row'})).appendChild(c);}
+  else{SFX.wrong();const m=wrongFb?wrongFb(v):null;if(m&&m.mis)misc(m.mis);fb.className='fb bad';fb.innerHTML='❌ '+((m&&m.t)||'Not quite – check your reading and try again.')+` <span class="tip">(try ${tries} of 3)</span>`;}};
+ btn.onclick=check;inp.onkeydown=e=>{if(e.key==='Enter')check();};setTimeout(()=>inp.focus({preventScroll:true}),50);return w;}
+function sequence(box,steps,done){let i=0;const next=()=>{if(i>=steps.length){done&&done();return;}const f=steps[i++];f(next);};next();}
+
+/* ============ SCREEN 0: start ============ */
+function screenStart(){
+ const c=el('div',{class:'card'});
+ c.innerHTML=`<h2>Welcome, scientist! 🔬</h2>
+ <p>Every measurement in physics is a <b>number and a unit</b>. In this lab you will measure <b>length</b> with a ruler, <b>volume</b> with a measuring cylinder, <b>time</b> with a stopwatch, and find out the difference between <b>scalars and vectors</b>. <b>Each level unlocks only when the one before it is complete.</b></p>
+ <div class="grid"><div>
+  <label class="f" for="nm">Your full name</label><input type="text" id="nm" placeholder="e.g. Aisha Khan" autocomplete="off" value="${esc(S.name||'')}">
+  <label class="f" for="cl">Class</label><input type="text" id="cl" value="${esc(S.cls||'9A')}" autocomplete="off">
+  <div class="row"><button class="btn light" id="testSnd">🔈 Test sound</button><span class="tip">Use headphones if you can.</span></div>
+  <div class="row"><button class="btn green" id="go" disabled>Start ➜</button></div>
+ </div><div class="info">
+  <b>Learning objective:</b> I can measure physical quantities accurately, use multiples to improve accuracy, and tell scalars from vectors.<br><br>
+  <b>Success criteria</b>
+  <ul class="tight"><li>${SCN.SC1}</li><li>${SCN.SC2}</li><li>${SCN.SC3}</li><li>${SCN.SC4}</li></ul>
+  <b>Your route:</b> Pre-check → 1 Ruler → 2 Measuring cylinder → 3 Timing lab → 4 Vectors (Extended) → Exit check → Reflect → Report card
+ </div></div>
+ <details class="tip"><summary>For teachers</summary>
+ <p>Every question and task is tagged to a success criterion. Only <b>first-attempt answers without a hint</b> count towards mastery; students can retry to learn. The pre-check (baseline) and exit check are 6-question tests with no feedback, so <b>progress = exit score − pre-check score</b>. Attainment is the mean mastery across the four success criteria: <b>75%+ Above expectations, 50–74% In line with expectations, below 50% Below expectations</b>. Levels are locked in order: a level must be completed before the next one opens, and a page refresh restarts the current level rather than skipping it. Numerical answers accept a sensible tolerance (e.g. ±1 mm on a ruler); after three wrong tries the answer is shown and the item is scored as incorrect.</p></details>`;
+ main.appendChild(c);
+ const nm=$('#nm'),gob=$('#go');const chk=()=>gob.disabled=nm.value.trim().length<2;nm.oninput=chk;chk();
+ $('#testSnd').onclick=()=>{ac();SFX.shine();setTimeout(()=>speak('Sound is working. Get ready to measure!'),600);};
+ gob.onclick=()=>{ac();const n=nm.value.trim(),cl=$('#cl').value.trim()||'—';S=freshState();S.name=n;S.cls=cl;S.start=Date.now();SFX.correct();go(1);};
+}
+
+/* ============ SCREENS 1 & 7: tests ============ */
+function screenTest(which){
+ const qs=which==='pre'?PRE:EXIT;let i=S[which].length;
+ const c=el('div',{class:'card'});
+ c.innerHTML=which==='pre'?`<h2>Pre-check: what do you already know?</h2><p class="lead">6 quick questions. There is no feedback yet – just do your best. This shows your starting point.</p><div id="tq"></div>`
+  :`<h2>Exit check: how much have you learnt?</h2><p class="lead">6 final questions. Compare with your pre-check to see your progress!</p><div id="tq"></div>`;
+ main.appendChild(c);
+ speak(which==='pre'?'Pre check. Answer six quick questions to show what you already know.':'Exit check. Six final questions to show your progress.');
+ function show(){if(i>=qs.length){SFX.correct();levelDone($('#tq'),which==='pre'?'Now start measuring with a ruler.':'Now reflect on your learning.');return;}
+  const q=qs[i];mcq($('#tq'),q,{mode:'test',title:`Question ${i+1} of ${qs.length}`,onDone:r=>{S[which].push({sc:q.sc,ok:r.ok,conf:r.conf,q:q.q.replace(/<[^>]+>/g,''),ans:r.ans});if(which==='exit'){record(q.sc,r.ok,'Exit check: '+q.q.replace(/<[^>]+>/g,''));if(!r.ok)misc(r.mis);}save();i++;show();}});}
+ show();
+}
+
+/* ============ layout helper ============ */
+function twoCol(){const g=el('div',{class:'grid wide'});const left=el('div',{class:'card wrapR'});const panel=el('div',{class:'card'});g.append(left,panel);main.appendChild(g);return {left,panel};}
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ============ SCREEN 2: ruler ============ */
+function screenRuler(){
+ const {left,panel}=twoCol();const L=pickOne([6.4,7.8,8.3,9.6,10.7]),Lp=L*60,X0=60;
+ const svg=S_('svg',{viewBox:'0 0 820 200',class:'sim'});left.appendChild(svg);
+ S_('rect',{width:820,height:200,fill:'#f7f9fc'},svg);
+ S_('rect',{x:30,y:110,width:770,height:64,rx:4,fill:'#fff3c4',stroke:'#c9a227','stroke-width':2},svg);
+ for(let mm=0;mm<=120;mm++){const x=X0+mm*6,h=mm%10===0?26:mm%5===0?18:10;S_('line',{x1:x,y1:110,x2:x,y2:110+h,stroke:'#333','stroke-width':mm%10===0?1.6:1},svg);if(mm%10===0)T_(svg,x,165,String(mm/10),{'text-anchor':'middle','font-size':14,'font-weight':600});}
+ T_(svg,796,128,'cm',{'text-anchor':'end','font-size':12,fill:'#555'});T_(svg,32,192,'↑ end of ruler (gap before 0)',{'font-size':11,fill:'#8d6e00'});
+ const pen=S_('g',{style:'cursor:grab'},svg);
+ S_('rect',{x:0,y:0,width:Lp-22,height:24,fill:'#ffb300',stroke:'#8d6e00','stroke-width':1.5},pen);S_('rect',{x:0,y:0,width:14,height:24,fill:'#e57373',stroke:'#8d6e00'},pen);S_('rect',{x:14,y:0,width:7,height:24,fill:'#b0bec5'},pen);
+ S_('path',{d:`M ${Lp-22} 0 L ${Lp} 12 L ${Lp-22} 24 Z`,fill:'#f5d7a1',stroke:'#8d6e00','stroke-width':1.5},pen);S_('path',{d:`M ${Lp-7} 8 L ${Lp} 12 L ${Lp-7} 16 Z`,fill:'#37474f'},pen);
+ S_('rect',{x:-6,y:-8,width:Lp+12,height:40,fill:'transparent'},pen);
+ let px=140,locked=false;const pos=()=>pen.setAttribute('transform',`translate(${px} 80)`);
+ const zoom=S_('svg',{viewBox:'0 0 820 130',class:'sim',style:'margin-top:8px'});left.appendChild(el('div',{class:'tip'},'🔍 <b>Magnifier</b> – a close-up of the pencil tip on the scale:'));left.appendChild(zoom);
+ function drawZoom(){zoom.innerHTML='';S_('rect',{width:820,height:130,fill:'#fff'},zoom);const tip=(px+Lp-X0)/60,K=300,cx=410,xs=c=>cx+(c-tip)*K;
+  S_('rect',{x:0,y:60,width:820,height:70,fill:'#fff3c4'},zoom);
+  for(let mm=Math.floor((tip-1.5)*10);mm<=Math.ceil((tip+1.5)*10);mm++){if(mm<0)continue;const x=xs(mm/10);if(x<-5||x>825)continue;const h=mm%10===0?44:mm%5===0?32:20;S_('line',{x1:x,y1:60,x2:x,y2:60+h,stroke:'#333','stroke-width':mm%10===0?2.5:1.5},zoom);if(mm%10===0)T_(zoom,x,124,String(mm/10)+' cm',{'text-anchor':'middle','font-size':16,'font-weight':700});else if(mm%5===0)T_(zoom,x,118,'',{});}
+  S_('path',{d:`M ${cx-180} 14 L ${cx-80} 14 L ${cx} 34 L ${cx-80} 54 L ${cx-180} 54 Z`,fill:'#f5d7a1',stroke:'#8d6e00','stroke-width':2},zoom);S_('path',{d:`M ${cx-32} 26 L ${cx} 34 L ${cx-32} 42 Z`,fill:'#37474f'},zoom);
+  S_('line',{x1:cx,y1:34,x2:cx,y2:60,stroke:'#c62828','stroke-width':1.5,'stroke-dasharray':'4 3'},zoom);}
+ function upd(){pos();drawZoom();}
+ let sx;svgDrag(svg,pen,{start:()=>{if(locked)return false;sx=px;},move:dx=>{px=clamp(sx+dx,20,800-Lp);if(Math.abs(px-X0)<5)px=X0;upd();}});
+ upd();
+ panel.innerHTML=`<h2>Level 1: Measuring length with a ruler</h2><div class="info">A <b>physical quantity</b> is a number and a unit, e.g. <b>8.3 cm</b>. A school ruler measures to the nearest <b>millimetre</b> (1 mm = 0.1 cm).</div><div id="rT"></div>`;
+ speak('Level 1. Measuring length with a ruler. First, drag the pencil so that its flat end lines up with the zero mark.');
+ const box=$('#rT');
+ sequence(box,[
+  next=>{const w=el('div',{class:'mcq'});w.innerHTML=`<div class="q">Step 1: Drag the pencil so its <b>flat end</b> lines up exactly with the <b>0</b> mark.</div><div class="row"><button class="btn">✔ Check position</button></div><div class="fb"></div>`;box.appendChild(w);
+   let tries=0;const fb=w.querySelector('.fb'),b=w.querySelector('.btn');
+   b.onclick=()=>{tries++;if(px===X0){SFX.correct();fb.className='fb good';fb.innerHTML='✅ Lined up with the zero mark – now the reading at the tip <i>is</i> the length.';record('SC1',tries===1,'Ruler: line up with the zero mark');locked=true;b.disabled=true;pen.style.cursor='default';setTimeout(next,900);return;}
+    SFX.wrong();if(px<X0+2&&px<45)misc('Measures from the end of the ruler instead of the zero mark');
+    if(tries>=3){px=X0;upd();locked=true;b.disabled=true;fb.className='fb bad';fb.innerHTML='❌ Here is the correct position: the flat end sits on the <b>0</b> mark, not the end of the ruler.';record('SC1',false,'Ruler: line up with the zero mark');setTimeout(next,1400);return;}
+    fb.className='fb bad';fb.innerHTML=`❌ ${px<X0?'The pencil starts before the zero mark. Many rulers have a small gap before 0.':'The pencil starts after the zero mark.'} Line the flat end up with <b>0</b>. <span class="tip">(try ${tries} of 3)</span>`;};},
+  next=>numCheck(box,{q:'Step 2: Use the magnifier to read the length of the pencil to the nearest millimetre.',unit:'cm',ans:L,tol:0.1,sc:'SC1',label:'Ruler: read the pencil length',hint:'Find the last whole cm before the tip, then count the small mm marks after it. Each small mark is 0.1 cm.',
+   wrongFb:v=>Math.abs(v-L*10)<=1?{t:'That looks like millimetres. Give your answer in <b>cm</b> (10 mm = 1 cm).'}:null,why:`The pencil is <b>${L} cm</b> (= ${Math.round(L*10)} mm) long.`,onOk:()=>next()}),
+  next=>{const w=el('div',{class:'mcq'});w.innerHTML=`<div class="q">Step 3: Parallax. Which eye position gives the <b>correct</b> reading of the pencil tip? Click an eye.</div>`;
+   const ps=S_('svg',{viewBox:'0 0 420 200',class:'sim'});w.appendChild(ps);w.appendChild(el('div',{class:'fb'}));box.appendChild(w);
+   S_('rect',{width:420,height:200,fill:'#fff'},ps);S_('rect',{x:20,y:150,width:380,height:30,fill:'#fff3c4',stroke:'#c9a227'},ps);for(let i=0;i<=38;i++){const x=20+i*10;S_('line',{x1:x,y1:150,x2:x,y2:150+(i%10===0?16:i%5===0?11:6),stroke:'#333'},ps);}
+   S_('path',{d:'M 60 118 L 180 118 L 210 128 L 180 138 L 60 138 Z',fill:'#f5d7a1',stroke:'#8d6e00'},ps);
+   const eyes=[{k:'A',x:60,y:30},{k:'B',x:210,y:20},{k:'C',x:360,y:30}];
+   eyes.forEach(e=>{const hx=e.x+(210-e.x)*(150-e.y)/(128-e.y);S_('line',{x1:e.x,y1:e.y+12,x2:hx,y2:150,stroke:'#90a4ae','stroke-dasharray':'5 4','stroke-width':1.5},ps);S_('circle',{cx:hx,cy:150,r:4,fill:'#c62828'},ps);
+    const g=S_('g',{style:'cursor:pointer'},ps);T_(g,e.x,e.y+8,'👁️',{'text-anchor':'middle','font-size':26});T_(g,e.x,e.y+34,e.k,{'text-anchor':'middle','font-size':14,'font-weight':800,fill:'#1565c0'});S_('circle',{cx:e.x,cy:e.y+6,r:24,fill:'transparent'},g);
+    g.addEventListener('click',()=>{if(w.dataset.done)return;w.dataset.tries=(+w.dataset.tries||0)+1;const fb=w.querySelector('.fb');
+     if(e.k==='B'){w.dataset.done=1;SFX.correct();fb.className='fb good';fb.innerHTML='✅ Correct! Your eye must be <b>directly above</b> (level with) the mark. Looking from the side gives a <b>parallax error</b>.';record('SC1',w.dataset.tries==='1','Ruler: avoid parallax error');setTimeout(next,1200);}
+     else{SFX.wrong();misc('Does not keep the eye level with the reading (parallax)');fb.className='fb bad';fb.innerHTML=`❌ From eye ${e.k} the line of sight hits the scale at the wrong place – it reads too ${e.k==='A'?'high':'low'}. Look straight down at the tip.`;}});});},
+  next=>quizSeq(box,[
+   {sc:'SC1',q:'What is the smallest division (precision) on a school 30 cm ruler?',hint:'Look at the smallest marks between the numbers.',opts:[{t:'1 mm',ok:1},{t:'1 cm',fb:'There are 10 smaller marks in every cm.'},{t:'0.1 mm',fb:'That is far too small to see on a ruler.'},{t:'5 mm',fb:'5 mm marks are the medium lines; there are smaller ones.'}]},
+   {sc:'SC1',q:'Why should you line an object up with the <b>0 mark</b> and not the very end of the ruler?',hint:'Look at the gap at the end of the ruler in the picture.',opts:[{t:'The end of a ruler may be worn or have a gap, which would make the reading wrong (zero error)',ok:1},{t:'The end of the ruler is always more accurate',mis:'Measures from the end of the ruler instead of the zero mark',fb:'Rulers often have a gap or a worn end before the 0.'},{t:'It makes no difference',mis:'Measures from the end of the ruler instead of the zero mark',fb:'It does – a 2 mm gap adds 2 mm to every reading.'},{t:'So the ruler does not break',fb:'It is about accuracy, not the ruler breaking.'}]}],
+   {title:'Check your understanding',labelPre:'Ruler quiz: ',onAll:next})
+ ],()=>{Object.assign(lvData(),{L});save();levelDone(box,'You can measure length accurately with a ruler.');});
+}
+
+/* ============ SCREEN 3: measuring cylinder ============ */
+function screenCylinder(){
+ const {left,panel}=twoCol();const V1=18+Math.floor(Math.random()*10),Vs=7+Math.floor(Math.random()*8);let V=V1,dropped=false;
+ const svg=S_('svg',{viewBox:'0 0 700 430',class:'sim'});left.appendChild(svg);
+ S_('rect',{width:700,height:430,fill:'#f7f9fc'},svg);
+ const yv=v=>380-6*v;
+ const water=S_('path',{fill:'#64b5f6',opacity:.75},svg);
+ S_('rect',{x:140,y:60,width:80,height:330,rx:6,fill:'rgba(227,242,253,.35)',stroke:'#546e7a','stroke-width':3},svg);S_('rect',{x:108,y:388,width:144,height:14,rx:4,fill:'#546e7a'},svg);
+ for(let v=0;v<=50;v++){const y=yv(v),h=v%10===0?22:v%5===0?15:8;S_('line',{x1:140,y1:y,x2:140+h,y2:y,stroke:'#263238','stroke-width':v%5===0?1.6:1},svg);if(v%10===0)T_(svg,128,y+5,String(v),{'text-anchor':'end','font-size':14,'font-weight':600});}
+ T_(svg,180,52,'cm³',{'text-anchor':'middle','font-size':13,'font-weight':700});
+ const stone=S_('g',{style:'cursor:grab'},svg);S_('path',{d:'M -22 -8 L -10 -20 L 12 -18 L 24 -2 L 16 16 L -8 20 L -24 8 Z',fill:'#8d8d8d',stroke:'#555','stroke-width':2},stone);S_('path',{d:'M -8 -10 L 6 -12 L 10 -4',stroke:'#bbb','stroke-width':2,fill:'none'},stone);
+ let st={x:470,y:120};const sPos=()=>stone.setAttribute('transform',`translate(${st.x} ${st.y})`);sPos();
+ const stLab=T_(svg,470,160,'stone – drag me in later',{'text-anchor':'middle','font-size':12,fill:'#555'});
+ // zoom box
+ S_('rect',{x:300,y:220,width:380,height:196,rx:10,fill:'#fff',stroke:'#cfd8dc'},svg);T_(svg,312,240,'🔍 Close-up of the water surface',{'font-size':12,'font-weight':700,fill:'#37474f'});
+ const cp=S_('clipPath',{id:'zc'},svg);S_('rect',{x:302,y:246,width:376,height:168},cp);const zg=S_('g',{'clip-path':'url(#zc)'},svg);
+ function drawWater(){const y=yv(V);water.setAttribute('d',`M 142 ${y-5} Q 180 ${y+5} 218 ${y-5} L 218 388 L 142 388 Z`);
+  zg.innerHTML='';const cy=330,K=24,yz=v=>cy-(v-V)*K;S_('rect',{x:460,y:246,width:200,height:168,fill:'rgba(227,242,253,.5)'},zg);
+  S_('path',{d:`M 460 ${cy-20} Q 560 ${cy+20} 660 ${cy-20} L 660 420 L 460 420 Z`,fill:'#64b5f6',opacity:.75},zg);
+  for(let v=Math.floor(V-5);v<=Math.ceil(V+5);v++){const y=yz(v);const h=v%5===0?44:26;S_('line',{x1:460,y1:y,x2:460+h,y2:y,stroke:'#263238','stroke-width':v%5===0?2.5:1.5},zg);T_(zg,450,y+5,String(v),{'text-anchor':'end','font-size':13,'font-weight':v%5===0?700:400});}
+  S_('line',{x1:330,y1:cy,x2:680,y2:cy,stroke:'#c62828','stroke-width':1.5,'stroke-dasharray':'6 4'},zg);T_(zg,340,cy-6,'👁️ eye level',{'font-size':13,fill:'#c62828','font-weight':700});
+  T_(zg,560,cy+36,'meniscus',{'text-anchor':'middle','font-size':12,fill:'#0d47a1'});}
+ drawWater();
+ panel.innerHTML=`<h2>Level 2: Measuring volume with a measuring cylinder</h2><div class="info">Volume is measured in <b>cm³</b> (1 cm³ = 1 ml). Water curves at the surface – this curve is called the <b>meniscus</b>.</div><div id="cT"></div>`;
+ speak('Level 2. Measuring volume with a measuring cylinder. Look carefully at the curved water surface, called the meniscus.');
+ const box=$('#cT');let dropCb=null;
+ let sx,sy;svgDrag(svg,stone,{start:()=>{if(dropped||!dropCb)return false;sx=st.x;sy=st.y;},move:(dx,dy)=>{st={x:clamp(sx+dx,20,680),y:clamp(sy+dy,20,400)};sPos();},end:()=>{if(dropped)return;
+  if(st.x>140&&st.x<220&&st.y<yv(V)){dropped=true;stLab.remove();SFX.zap();const y0=st.y;animateVal(700,e=>{st.y=y0+(366-y0)*e;sPos();},()=>{SFX.shine();animateVal(900,e=>{V=V1+Vs*e;drawWater();},()=>{V=V1+Vs;drawWater();dropCb&&dropCb();});});}
+  else{st={x:470,y:120};sPos();}}});
+ sequence(box,[
+  next=>mcq(box.appendChild(el('div')),{sc:'SC1',q:'Step 1: Where should you read the scale of a measuring cylinder?',hint:'Look at the red dashed line in the close-up.',opts:[{t:'At the bottom of the meniscus, with your eye level with it',ok:1},{t:'At the top edge, where the water touches the glass',mis:'Reads the top of the meniscus instead of the bottom',fb:'The edges creep up the glass; read the bottom of the curve.'},{t:'From above, looking down into the cylinder',mis:'Does not keep the eye level with the reading (parallax)',fb:'Looking from above causes a parallax error.'},{t:'At the middle of the glass',fb:'Read the bottom of the curved surface, at eye level.'}]},{title:'',label:'Cylinder: where to read',onDone:()=>next()}),
+  next=>numCheck(box,{q:'Step 2: Read the volume of the water.',unit:'cm³',ans:V1,tol:0.5,sc:'SC1',label:'Cylinder: read the water volume',hint:'Use the close-up: read the number level with the bottom of the curve.',
+   wrongFb:v=>Math.abs(v-(V1+1))<0.6?{t:'That is where the edges of the water touch the glass. Read the <b>bottom</b> of the meniscus.',mis:'Reads the top of the meniscus instead of the bottom'}:null,why:`The water reads <b>${V1} cm³</b>.`,onOk:()=>next()}),
+  next=>{box.appendChild(el('div',{class:'info'},'Step 3: Now find the volume of the irregular <b>stone</b>. Drag it into the cylinder.'));stone.querySelector('path').setAttribute('filter','url(#glowY)');speak('Now drag the stone into the measuring cylinder.');dropCb=()=>{stone.querySelector('path').removeAttribute('filter');next();};},
+  next=>numCheck(box,{q:'Step 4: Read the new volume (water + stone).',unit:'cm³',ans:V1+Vs,tol:0.5,sc:'SC1',label:'Cylinder: read the new volume',hint:'Use the close-up again – the bottom of the meniscus.',why:`The new reading is <b>${V1+Vs} cm³</b>.`,onOk:()=>next()}),
+  next=>numCheck(box,{q:'Step 5: What is the volume of the stone?',unit:'cm³',ans:Vs,tol:0.5,sc:'SC1',label:'Cylinder: volume of the stone by displacement',hint:'Volume of stone = new reading − first reading.',
+   wrongFb:v=>Math.abs(v-(V1+Vs))<0.6?{t:'That is the water and the stone together.',mis:'Uses the final reading as the object\'s volume'}:Math.abs(v-(2*V1+Vs))<0.6?{t:'Subtract the readings – do not add them.',mis:'Adds the readings instead of subtracting them'}:null,why:`${V1+Vs} − ${V1} = <b>${Vs} cm³</b>. The stone pushed its own volume of water up – this is the <b>displacement</b> method.`,onOk:()=>next()}),
+  next=>quizSeq(box,[{sc:'SC1',q:'Why must the stone be <b>completely under</b> the water?',hint:'Which part of the stone pushes water up?',opts:[{t:'So that its whole volume pushes water up the cylinder',ok:1},{t:'So that the stone gets wet',fb:'Being wet does not matter – its volume does.'},{t:'To make the water warmer',fb:'Temperature is not the reason.'},{t:'It does not matter',fb:'If part of it sticks out, only part of its volume is measured.'}]}],{title:'Check your understanding',labelPre:'Cylinder quiz: ',onAll:next})
+ ],()=>{Object.assign(lvData(),{V1,Vs});save();levelDone(box,'You can measure the volume of a liquid and of an irregular solid.');});
+}
+
+/* ============ SCREEN 4: timing lab ============ */
+function screenTiming(){timingA();}
+function timingA(){clear();setStep(4);
+ const T=pickOne([1.2,1.4,1.6,1.8]);
+ const c=el('div',{class:'card'});c.innerHTML=`<h2>Level 3: Timing Lab – Part A: The period of a pendulum</h2>
+ <p class="lead">The <b>period</b> is the time for one complete swing (there and back). Your reaction time when pressing the stopwatch is about 0.2–0.3 s. Does that matter?</p>
+ <div class="grid"><div><div class="tip"><b>Step 1 – Predict</b></div><div id="lq"></div><div id="lq2"></div></div>
+ <div id="lexp" class="locked"><div class="tip"><b>Step 2 – Test</b> (time ONE swing, then TEN swings)</div><div id="pbox"></div>
+ <div class="watch" id="watch">0.00 s</div><div class="row"><button class="btn green" id="wS">▶ Start</button><button class="btn red" id="wP" disabled>■ Stop</button></div>
+ <div class="readout" id="cnt">Complete swings since Start: 0</div><div class="readout" id="res"></div><div class="checks" id="ck"></div><div id="calc"></div>
+ <div class="row"><button class="btn" id="tested" disabled>I've tested it – Step 3: Explain ➜</button></div></div></div>`;
+ main.appendChild(c);speak('Timing lab, part A. First, make a prediction.');
+ const svg=S_('svg',{viewBox:'0 0 420 300',class:'sim'});$('#pbox').appendChild(svg);S_('rect',{width:420,height:300,fill:'#fff'},svg);
+ S_('rect',{x:120,y:16,width:180,height:10,fill:'#546e7a'},svg);S_('line',{x1:210,y1:26,x2:210,y2:276,stroke:'#cfd8dc','stroke-dasharray':'4 4'},svg);T_(svg,216,290,'centre',{'font-size':11,fill:'#90a4ae'});
+ const rod=S_('line',{x1:210,y1:26,stroke:'#37474f','stroke-width':2},svg),bob=S_('circle',{r:16,fill:'#1565c0',stroke:'#0d47a1','stroke-width':2},svg);
+ const t00=performance.now();let raf=0,run=false,ws=0,tNow=0,mode=1,t1=null,t10=null;
+ (function f(t){const th=rad(18)*Math.cos(2*Math.PI*((t-t00)/1000)/T),x=210+230*Math.sin(th),y=26+230*Math.cos(th);rod.setAttribute('x2',x);rod.setAttribute('y2',y);bob.setAttribute('cx',x);bob.setAttribute('cy',y);
+  if(run){tNow=(t-ws)/1000;$('#watch').textContent=tNow.toFixed(2)+' s';$('#cnt').textContent='Complete swings since Start: '+Math.floor(tNow/T);}raf=requestAnimationFrame(f);})(t00);
+ onClean(()=>cancelAnimationFrame(raf));
+ const upd=()=>{$('#ck').innerHTML=`<span class="${t1!=null?'yes':''}">${t1!=null?'☑':'☐'} Timed 1 swing</span> &nbsp; <span class="${t10!=null?'yes':''}">${t10!=null?'☑':'☐'} Timed 10 swings</span>`;
+  $('#res').innerHTML=mode===1?'🎯 Task: press Start, then Stop after <b>ONE</b> complete swing.':mode===10?'🎯 Task: press Start, then Stop when the counter reaches <b>10</b> swings.':`Real period: <b>${T.toFixed(2)} s</b><br>1 swing: ${t1.toFixed(2)} s → error <b>${Math.abs(t1-T).toFixed(2)} s</b> (${Math.round(100*Math.abs(t1-T)/T)}%)<br>10 swings: ${t10.toFixed(2)} s ÷ 10 = ${(t10/10).toFixed(3)} s → error <b>${Math.abs(t10/10-T).toFixed(3)} s</b> (${(100*Math.abs(t10/10-T)/T).toFixed(1)}%)`;};
+ upd();
+ $('#wS').onclick=()=>{run=true;ws=performance.now();$('#wS').disabled=true;$('#wP').disabled=false;SFX.click();};
+ $('#wP').onclick=()=>{run=false;$('#wS').disabled=false;$('#wP').disabled=true;SFX.click2();const t=tNow;
+  if(mode===1){if(t<T*.4||t>T*1.8){$('#res').innerHTML='❌ That was not one swing. Stop when the counter shows <b>1</b>. Try again.';return;}t1=t;mode=10;upd();}
+  else if(mode===10){if(Math.abs(t-10*T)>1.0){SFX.wrong();$('#res').innerHTML=`❌ ${t.toFixed(2)} s is not 10 swings. Stop when the counter reaches <b>10</b>. Try again.`;return;}t10=t;mode=0;upd();SFX.correct();
+   numCheck($('#calc'),{q:`Your time for 10 swings was <b>${t10.toFixed(2)} s</b>. Calculate the period.`,unit:'s',ans:+(t10/10).toFixed(2),tol:0.02,sc:'SC2',label:'Timing: period from 10 swings',hint:'Period = total time ÷ number of swings.',
+    wrongFb:v=>Math.abs(v-t10)<0.05?{t:'Divide by the number of swings.',mis:'Forgets to divide by the number of swings'}:Math.abs(v-t10*10)<0.5?{t:'Divide, do not multiply.',mis:'Multiplies instead of dividing by the number of swings'}:null,why:'Compare the two errors in the box above.',onOk:()=>{upd();$('#tested').disabled=false;}});}};
+ mcq($('#lq'),{sc:'SC2',q:'PREDICT: Which method gives a more accurate value for the period?',opts:[{t:'Time 10 swings and divide by 10',ok:1},{t:'Time just 1 swing',mis:'Does not see the effect of reaction time on short intervals',fb:'Test it and see!'},{t:'Both are exactly the same',fb:'Test it and see!'},{t:'Time half a swing and double it',fb:'Half a swing is even shorter – test it and see!'}]},{title:'Your prediction',label:'Timing A: prediction',onDone:()=>{$('#lexp').classList.remove('locked');SFX.snap();}});
+ $('#tested').onclick=()=>{$('#tested').disabled=true;Object.assign(lvData(),{T,t1,t10});save();
+  mcq($('#lq2'),{sc:'SC2',q:'EXPLAIN: Why was timing 10 swings more accurate?',hint:'Your reaction time error happens once, at the start and stop, however many swings you time.',opts:[{t:'The reaction-time error is the same, but it is shared over 10 swings, so each swing\'s error is 10 times smaller',ok:1},{t:'The pendulum swings faster after a while',fb:'The period stays the same.'},{t:'The stopwatch is more accurate for long times',fb:'The stopwatch is the same – your reaction time is the problem.'},{t:'It was just luck',fb:'It happens every time, not by luck.'}]},{title:'Step 3 – Explain your results',label:'Timing A: explanation',onDone:()=>{
+   $('#lq2').insertAdjacentHTML('beforeend',`<div class="complete">✅ <b>Part A complete!</b> Part B is now unlocked.</div><div class="row"><button class="btn green" id="pNext">Unlock Part B: Paper thickness ➜</button></div>`);$('#pNext').onclick=timingB;}});
+  $('#lq2').scrollIntoView({behavior:'smooth',block:'center'});};
+}
+function timingB(){clear();setStep(4);const th=pickOne([0.08,0.1,0.12]),H500=Math.round(500*th);
+ const c=el('div',{class:'card'});c.innerHTML=`<h2>Level 3: Timing Lab – Part B: The thickness of one sheet of paper</h2>
+ <p class="lead">The same "measure many, then divide" idea works for very small lengths too.</p>
+ <div class="grid"><div><div class="tip"><b>Step 1 – Predict</b></div><div id="lq"></div><div id="lq2"></div></div>
+ <div id="lexp" class="locked"><div class="tip"><b>Step 2 – Test</b> (try 1 sheet and 500 sheets)</div><div id="pbox"></div>
+ <label class="f" for="sl">Number of sheets in the stack</label><input type="range" id="sl" min="1" max="500" value="1">
+ <div class="readout" id="ro"></div><div class="checks" id="ck"></div><div id="calc"></div></div></div>`;
+ main.appendChild(c);speak('Part B. Can a ruler measure one sheet of paper?');
+ const svg=S_('svg',{viewBox:'0 0 420 300',class:'sim'});$('#pbox').appendChild(svg);const g=S_('g',{},svg);
+ let tLo=false,tHi=false,asked=false;
+ const draw=n=>{g.innerHTML='';S_('rect',{width:420,height:300,fill:'#fff'},g);S_('rect',{x:60,y:290,width:300,height:6,fill:'#8d6e63'},g);
+  S_('rect',{x:250,y:30,width:46,height:260,fill:'#fff3c4',stroke:'#c9a227'},g);for(let mm=0;mm<=64;mm++){const y=290-mm*4;S_('line',{x1:250,y1:y,x2:250+(mm%10===0?18:mm%5===0?12:6),y2:y,stroke:'#333'},g);if(mm%10===0)T_(g,300,y+4,mm+' mm',{'font-size':10});}
+  const h=n*th*4;S_('rect',{x:90,y:290-h,width:150,height:Math.max(h,.6),fill:'#eceff1',stroke:'#90a4ae'},g);for(let i=1;i<Math.min(n,60);i++){const y=290-h*i/Math.min(n,60);S_('line',{x1:90,y1:y,x2:240,y2:y,stroke:'#cfd8dc','stroke-width':.6},g);}
+  T_(g,165,285-h,n+' sheet'+(n>1?'s':''),{'text-anchor':'middle','font-size':12,'font-weight':700});};
+ const sl=$('#sl');const upd=()=>{const n=+sl.value;draw(n);if(n<=5)tLo=true;if(n>=495)tHi=true;const H=n*th;
+  $('#ro').innerHTML=H<1?`Stack height: <b>less than 1 mm</b> – too thin to read on the ruler! 😕`:`Stack height on the ruler: about <b>${Math.round(H)} mm</b>`;
+  $('#ck').innerHTML=`<span class="${tLo?'yes':''}">${tLo?'☑':'☐'} Tried 1 sheet</span> &nbsp; <span class="${tHi?'yes':''}">${tHi?'☑':'☐'} Tried 500 sheets</span>`;
+  if(tLo&&tHi&&!asked){asked=true;sl.disabled=true;sl.value=500;draw(500);$('#ro').innerHTML=`Stack of <b>500</b> sheets = <b>${H500} mm</b> on the ruler.`;
+   numCheck($('#calc'),{q:`500 sheets measure <b>${H500} mm</b>. What is the thickness of <b>one</b> sheet?`,unit:'mm',ans:+(H500/500).toFixed(3),tol:0.004,sc:'SC2',label:'Paper: thickness of one sheet',hint:'Thickness of one sheet = total height ÷ number of sheets.',
+    wrongFb:v=>Math.abs(v-H500)<0.5?{t:'Divide by the number of sheets.',mis:'Forgets to divide by the number of swings'}:null,why:`${H500} ÷ 500 = <b>${(H500/500).toFixed(3)} mm</b> – much smaller than the 1 mm a ruler can show.`,onOk:()=>{
+     mcq($('#lq2'),{sc:'SC2',q:'EXPLAIN: Which other measurement uses the same "measure many, then divide" idea?',hint:'Look for something too small to measure one at a time.',opts:[{t:'Finding the mass of one grain of rice by weighing 100 grains and dividing by 100',ok:1},{t:'Measuring the length of a table with a metre rule',fb:'A table is big enough to measure directly.'},{t:'Reading a thermometer',fb:'That is a single direct reading.'},{t:'Timing a 100 m race once',fb:'That is one direct measurement.'}]},{title:'Step 3 – Explain',label:'Paper: explanation',onDone:()=>{Object.assign(lvData(),{th,H500});save();levelDone($('#lq2'),'You can use multiples to measure small times and lengths accurately.');}});
+     $('#lq2').scrollIntoView({behavior:'smooth',block:'center'});}});}};
+ sl.addEventListener('input',upd);upd();
+ mcq($('#lq'),{sc:'SC2',q:'PREDICT: Can you measure the thickness of ONE sheet of paper accurately with a 30 cm ruler?',opts:[{t:'No – one sheet is much thinner than 1 mm, the smallest division',ok:1},{t:'Yes, easily',mis:'Thinks a ruler can measure very small thicknesses',fb:'Test it and see!'},{t:'Yes, to 0.01 mm',mis:'Thinks a ruler can measure very small thicknesses',fb:'A ruler only shows millimetres.'},{t:'Only if you press hard',fb:'Pressing does not change the ruler\'s divisions.'}]},{title:'Your prediction',label:'Paper: prediction',onDone:()=>{$('#lexp').classList.remove('locked');SFX.snap();}});
+}
+
+/* ============ SCREEN 5: vectors ============ */
+const VQ=[['distance','S','Confuses distance with displacement'],['displacement','V','Confuses distance with displacement'],['speed','S','Confuses speed with velocity'],['velocity','V','Confuses speed with velocity'],['mass','S','Confuses mass and weight (weight is a vector force)'],['weight','V','Confuses mass and weight (weight is a vector force)'],['time','S','Thinks time is a vector'],['force','V','Thinks force is a scalar'],['energy','S','Thinks energy is a vector'],['acceleration','V','Thinks acceleration is a scalar']];
+const VFB={distance:'Distance is how far – size only. Displacement is the vector (distance in a stated direction).',displacement:'Displacement has a direction (e.g. 5 m north), so it is a vector.',speed:'Speed has size only. Velocity is speed in a given direction.',velocity:'Velocity is speed in a stated direction – a vector.',mass:'Mass has size only. Weight is the vector – it acts downwards.',weight:'Weight is a force that acts downwards – it has direction, so it is a vector.',time:'Time has size only – it has no direction.',force:'A force always acts in a direction – it is a vector.',energy:'Energy has size only – no direction.',acceleration:'Acceleration has a direction – it is a vector.'};
+function screenVectors(){vectorsA();}
+function vectorsA(){clear();setStep(5);
+ const c=el('div',{class:'card'});c.innerHTML=`<h2>Level 4: Scalars &amp; vectors <span class="tip">(Extended)</span> – Part A: Sort the quantities</h2>
+  <div class="info">A <b>scalar</b> has size (magnitude) only, e.g. 5 kg. A <b>vector</b> has size <b>and direction</b>, e.g. 5 N to the left.</div>
+  <p>Drag each quantity into the correct box (or tap a quantity, then tap a box).</p><div class="tray" id="pool"></div>
+  <div class="bins"><div class="bin" data-b="S"><h3>Scalar <span class="tip">(size only)</span></h3></div><div class="bin" data-b="V"><h3>Vector <span class="tip">(size + direction)</span></h3></div></div>
+  <div class="msg" id="vMsg"></div><div id="vNext"></div>`;
+ main.appendChild(c);speak('Level 4. Scalars and vectors. Sort each quantity into scalar or vector.');
+ const pool=$('#pool');let sel=null,left=VQ.length;const tries={};
+ const vmsg=(t,c)=>{$('#vMsg').className='msg '+c;$('#vMsg').innerHTML=t;};
+ const drop=(ch,b)=>{const [n,ans,mis]=VQ.find(q=>q[0]===ch.dataset.n);tries[n]=(tries[n]||0)+1;
+  if(b===ans){SFX.snap();ch.classList.remove('sel');ch.classList.add('ok');document.querySelector(`.bin[data-b="${b}"]`).appendChild(ch);record('SC3',tries[n]===1,'Sort: '+n);vmsg('✅ '+VFB[n],'good');left--;
+   if(!left){Object.assign(lvData(),{sorted:true});save();$('#vNext').innerHTML=`<div class="complete">✅ <b>Part A complete!</b> Part B is now unlocked.</div><div class="row"><button class="btn green" id="vB">Unlock Part B: Resultant of two vectors ➜</button></div>`;$('#vB').onclick=vectorsB;}}
+  else{SFX.wrong();misc(mis);ch.classList.remove('sel');
+   if(tries[n]>=2){ch.classList.add('ok');document.querySelector(`.bin[data-b="${ans}"]`).appendChild(ch);record('SC3',false,'Sort: '+n);vmsg('❌ '+VFB[n]+' I have put it in the right box for you.','bad');left--;
+    if(!left){Object.assign(lvData(),{sorted:true});save();$('#vNext').innerHTML=`<div class="complete">✅ <b>Part A complete!</b> Part B is now unlocked.</div><div class="row"><button class="btn green" id="vB">Unlock Part B: Resultant of two vectors ➜</button></div>`;$('#vB').onclick=vectorsB;}}
+   else vmsg('❌ Not quite. '+(ans==='V'?'Does it have a direction?':'Does it really have a direction?')+' Try again.','bad');}};
+ shuffle(VQ).forEach(([n])=>{const ch=el('span',{class:'vchip','data-n':n},n);pool.appendChild(ch);
+  ch.addEventListener('pointerdown',e=>{if(ch.classList.contains('ok'))return;e.preventDefault();const x0=e.clientX,y0=e.clientY;let gh=null;
+   const mv=ev=>{if(!gh&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){gh=ch.cloneNode(true);gh.style.cssText='position:fixed;pointer-events:none;z-index:100;transform:translate(-50%,-50%)';document.body.appendChild(gh);SFX.pick();}if(gh){gh.style.left=ev.clientX+'px';gh.style.top=ev.clientY+'px';}};
+   const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
+    if(gh){gh.remove();const b=[...document.querySelectorAll('.bin')].find(bn=>{const r=bn.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;});if(b)drop(ch,b.dataset.b);}
+    else{document.querySelectorAll('.vchip').forEach(x=>x.classList.remove('sel'));sel=ch;ch.classList.add('sel');SFX.click();}};
+   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});});
+ document.querySelectorAll('.bin').forEach(b=>b.addEventListener('click',e=>{if(sel&&!sel.classList.contains('ok')&&!e.target.closest('.vchip')){const s=sel;sel=null;drop(s,b.dataset.b);}}));
+}
+function vectorsB(){clear();setStep(5);
+ const {left,panel}=twoCol();const svg=S_('svg',{viewBox:'0 0 520 420',class:'sim'});left.appendChild(svg);
+ const O={x:50,y:380},K=24;let F1=6,F2=8,showR=false;
+ function draw(){svg.innerHTML='';S_('rect',{width:520,height:420,fill:'#fff'},svg);
+  for(let i=0;i<=19;i++)S_('line',{x1:O.x+i*K,y1:O.y-15*K,x2:O.x+i*K,y2:O.y,stroke:'#eceff1'},svg);for(let j=0;j<=15;j++)S_('line',{x1:O.x,y1:O.y-j*K,x2:O.x+19*K,y2:O.y-j*K,stroke:'#eceff1'},svg);
+  T_(svg,O.x,O.y+30,'1 square = 1 N',{'font-size':12,fill:'#546e7a'});T_(svg,20,30,'N ↑',{'font-size':13,'font-weight':700,fill:'#546e7a'});T_(svg,512,404,'E →',{'text-anchor':'end','font-size':13,'font-weight':700,fill:'#546e7a'});
+  const A={x:O.x+F1*K,y:O.y},B={x:A.x,y:O.y-F2*K};
+  const arr=(p,q,c,lab,dash,o={dx:0,dy:0,an:'middle'})=>{S_('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:c,'stroke-width':5,'stroke-dasharray':dash||''},svg);arrow(svg,q.x,q.y,Math.atan2(q.y-p.y,q.x-p.x),c,13);
+   const t=T_(svg,(p.x+q.x)/2+o.dx,(p.y+q.y)/2+o.dy,lab,{'text-anchor':o.an,'font-size':15,'font-weight':800,fill:c});t.setAttribute('paint-order','stroke');t.setAttribute('stroke','#fff');t.setAttribute('stroke-width','4');};
+  arr(O,A,'#c62828',`F₁ = ${F1} N`,'',{dx:0,dy:22,an:'middle'});arr(A,B,'#1565c0',`F₂ = ${F2} N`,'',{dx:12,dy:5,an:'start'});
+  S_('path',{d:`M ${A.x-14} ${A.y} L ${A.x-14} ${A.y-14} L ${A.x} ${A.y-14}`,fill:'none',stroke:'#546e7a','stroke-width':1.5},svg);
+  if(showR){const R=Math.hypot(F1,F2),ang=deg(Math.atan2(F2,F1));arr(O,B,'#2e7d32',`R = ${R.toFixed(1)} N`,'10 6',{dx:-12,dy:-8,an:'end'});S_('path',{d:wedge(O.x,O.y,40,0,-Math.atan2(F2,F1),0),fill:'rgba(46,125,50,.15)',stroke:'#2e7d32'},svg);T_(svg,O.x+46,O.y-6,ang.toFixed(0)+'°',{'font-size':13,'font-weight':700,fill:'#2e7d32'});}}
+ draw();
+ panel.innerHTML=`<h2>Level 4 – Part B: Resultant of two forces at right angles</h2><div class="info">Two forces act on the same object at 90°. Draw them <b>head to tail</b>: the <b>resultant</b> goes from the start of the first to the end of the second.</div><div id="vT"></div>`;
+ speak('Part B. Find the resultant of two forces at right angles, by calculation or by scale drawing.');
+ const box=$('#vT');const tasks=[[6,8],[5,12],[3,5]];
+ const taskStep=([a,b],k)=>next=>{F1=a;F2=b;showR=false;draw();const R=Math.hypot(a,b);
+  numCheck(box,{q:`Task ${k+1}: F₁ = <b>${a} N</b> east and F₂ = <b>${b} N</b> north. What is the size of the resultant?`,unit:'N',ans:+R.toFixed(1),tol:0.1,sc:'SC4',label:`Resultant of ${a} N and ${b} N`,hint:'Resultant² = F₁² + F₂² (Pythagoras). Or count the squares along the green line on a scale drawing.',
+   wrongFb:v=>Math.abs(v-(a+b))<0.05?{t:'You added them like scalars. These forces are at right angles – use Pythagoras.',mis:'Adds perpendicular vectors like scalars'}:Math.abs(v-Math.abs(a-b))<0.05?{t:'Do not subtract – use Pythagoras.',mis:'Subtracts perpendicular vectors'}:null,
+   why:`√(${a}² + ${b}²) = √${a*a+b*b} = <b>${R.toFixed(1)} N</b>, at ${deg(Math.atan2(b,a)).toFixed(0)}° north of east.`,onOk:()=>{showR=true;draw();next();}});};
+ sequence(box,[...tasks.map(taskStep),
+  next=>quizSeq(box,[{sc:'SC4',q:'On a scale drawing, <b>1 cm = 2 N</b>. The resultant arrow is <b>6.5 cm</b> long. What is the resultant force?',hint:'Multiply the length by the scale.',opts:[{t:'13 N',ok:1},{t:'6.5 N',mis:'Forgets to use the scale of the drawing',fb:'Use the scale: each cm is 2 N.'},{t:'3.25 N',mis:'Forgets to use the scale of the drawing',fb:'Multiply by the scale, do not divide.'},{t:'8.5 N',fb:'Multiply 6.5 by 2.'}]}],{title:'Scale drawing',labelPre:'Vectors quiz: ',onAll:next})
+ ],()=>{save();levelDone(box,'Now prove what you have learnt in the exit check.');});
+}
+
+/* ============ SCREEN 8: reflect ============ */
+function screenReflect(){
+ const c=el('div',{class:'card'});c.innerHTML=`<h2>Reflect: how far can I say…</h2><p class="lead">Be honest! Red = not yet, Amber = partly, Green = confident.</p><div id="rf"></div><div class="row"><button class="btn green" id="toRep" disabled>See my report card ➜</button></div>`;
+ main.appendChild(c);speak('Reflect. For each success criterion, choose red, amber or green.');
+ const rf=$('#rf');Object.keys(SCN).forEach(sc=>{const d=el('div',{},`<div><b>${SCN[sc]}</b></div>`);const r=el('div',{class:'rag'});
+  [['R','r','🔴 Not yet'],['A','a','🟠 Partly'],['G','g','🟢 Confident']].forEach(([v,cl,t])=>{const b=el('button',{class:cl},t);b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');S.refl[sc]=v;save();SFX.click();$('#toRep').disabled=Object.keys(S.refl).length<4;};r.appendChild(b);});
+  d.appendChild(r);rf.appendChild(d);});
+ $('#toRep').onclick=()=>{S.end=Date.now();S.lv[7]={done:true};save();SFX.fanfare();go(8);};
+}
+
+/* ============ SCREEN 8: report ============ */
+const BANDS={above:75,inline:50};
+function band(p){return p>=BANDS.above?['above','Above expectations']:p>=BANDS.inline?['inline','In line with expectations']:['below','Below expectations'];}
+const NEXT={SC1:'Measure five objects at home with a ruler (to the nearest mm) and find the volume of a small toy by displacement in a measuring jug.',SC2:'Time 20 swings of a pendulum (a key on a string) three times, find the average, then divide by 20. Explain why this is better than timing one swing.',SC3:'Make a two-column list of 10 quantities: scalars (size only) and vectors (size + direction). Check weight vs mass and speed vs velocity.',SC4:'Draw three pairs of perpendicular forces to scale on squared paper, measure the resultant, then check it with Pythagoras.'};
+function screenReport(){
+ const sc={};Object.keys(SCN).forEach(k=>{const it=S.items.filter(i=>i.sc===k),c=it.filter(i=>i.correct).length;sc[k]={n:it.length,c,p:it.length?Math.round(100*c/it.length):0};});
+ const overall=Math.round(Object.values(sc).reduce((a,b)=>a+b.p,0)/4),[bc,bt]=band(overall);
+ const pre=S.pre.filter(x=>x.ok).length,ex=S.exit.filter(x=>x.ok).length,gain=ex-pre;
+ const prog=(pre===6&&ex===6)?'Secure – already knew this; ready for extension':gain>=3?'Significant progress':gain===2?'Good progress':gain===1?'Some progress':(pre>=5&&ex>=5)?'Secure – maintained a high score':'Limited progress – needs review';
+ const overconf=S.exit.filter(x=>x.conf==='sure'&&!x.ok).length,underconf=S.exit.filter(x=>x.conf!=='sure'&&x.ok).length;
+ const mins=Math.max(1,Math.round(((S.end||Date.now())-S.start)/60000));
+ const colr=p=>p>=75?'#2e7d32':p>=50?'#1565c0':'#c62828';
+ const L=S.lv,tm=L[4]||{};
+ const lvFirst=i=>{const it=S.items.filter(x=>x.lv===i);return `${it.filter(x=>x.correct).length} / ${it.length}`;};
+ const rows=Object.keys(SCN).map(k=>{const r=S.refl[k],p=sc[k].p;let note='';if(r==='G'&&p<50)note='You felt confident, but your answers show this needs more work.';else if(r==='R'&&p>=75)note='You are doing better than you think!';
+  return `<tr><td><b>${SCS[k]}</b><div class="tip">${SCN[k]}</div></td><td style="min-width:120px"><div class="bar"><i style="width:${p}%;background:${colr(p)}"></i></div><b>${p}%</b> <span class="tip">(${sc[k].c}/${sc[k].n})</span> <span class="band ${band(p)[0]}">${band(p)[1]}</span></td><td><span class="pill ${r}">${r==='R'?'Red':r==='A'?'Amber':'Green'}</span><div class="tip">${note}</div></td></tr>`;}).join('');
+ const weak=Object.keys(sc).filter(k=>sc[k].p<75),strong=Object.keys(sc).filter(k=>sc[k].p>=75);
+ const mis=[...new Set(S.mis.map(x=>x.m))];const nm=esc(S.name);
+ let sum=`${nm} is working <b>${bt.toLowerCase()}</b> for this topic (overall mastery ${overall}%). They scored ${pre}/6 in the pre-check and ${ex}/6 in the exit check (${gain>0?'+':''}${gain}). `;
+ sum+=`In the ruler and measuring-cylinder tasks they got ${lvFirst(2).replace(' / ',' of ')} and ${lvFirst(3).replace(' / ',' of ')} items right first time. `;
+ if(tm.t1!=null&&tm.t10!=null)sum+=`In the timing lab their single-swing error was ${Math.abs(tm.t1-tm.T).toFixed(2)} s, compared with ${Math.abs(tm.t10/10-tm.T).toFixed(3)} s per swing when timing ten swings. `;
+ if(strong.length)sum+=`Strongest area${strong.length>1?'s':''}: ${strong.map(k=>SCS[k].toLowerCase()).join(', ')}. `;
+ if(mis.length)sum+=`Misconception${mis.length>1?'s':''} to address: ${mis.slice(0,2).map(m=>m.charAt(0).toLowerCase()+m.slice(1)).join('; ')}. `;
+ sum+=weak.length?`Further practice is recommended for ${weak.map(k=>SCS[k].toLowerCase()).join(' and ')}.`:'All success criteria are secure – ready for an extension task.';
+ const c=el('div',{class:'card',id:'report'});
+ c.innerHTML=`<h2>📋 IGCSE PHYSICS – TOPIC 1.1 MEASUREMENT REPORT</h2>
+ <div class="rhead"><span><b>Name:</b> ${nm}</span><span><b>Class:</b> ${esc(S.cls)}</span><span><b>Date:</b> ${new Date().toLocaleDateString('en-GB')}</span><span><b>Topic:</b> 1.1 Physical quantities &amp; measurement techniques</span><span><b>Time taken:</b> ${mins} min</span></div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Overall attainment</div><div class="v" style="color:${colr(overall)}">${overall}%</div><span class="band ${bc}">${bt}</span></div>
+  <div class="kpi"><div class="l">Pre-check (baseline)</div><div class="v">${pre}/6</div></div>
+  <div class="kpi"><div class="l">Exit check</div><div class="v">${ex}/6</div></div>
+  <div class="kpi"><div class="l">Progress</div><div class="v" style="color:${gain>0?'#2e7d32':gain<0?'#c62828':'#1d2433'}">${gain>0?'+':''}${gain}</div><div class="l">${prog}</div></div>
+  <div class="kpi"><div class="l">Hints used</div><div class="v">${S.hints.length}</div><div class="l">fewer hints = more independent</div></div></div>
+ <h3>Mission performance</h3>
+ <table class="sc"><tr><th>Level</th><th>Result (correct first time)</th><th>Status</th></tr>
+  <tr><td><b>Level 1 – Ruler</b></td><td>${lvFirst(2)} items${L[2]&&L[2].L?`<div class="tip">Pencil length: ${L[2].L} cm</div>`:''}</td><td>✅ Complete</td></tr>
+  <tr><td><b>Level 2 – Measuring cylinder</b></td><td>${lvFirst(3)} items${L[3]&&L[3].V1!=null?`<div class="tip">Water ${L[3].V1} cm³ · stone ${L[3].Vs} cm³</div>`:''}</td><td>✅ Complete</td></tr>
+  <tr><td><b>Level 3 – Timing lab</b></td><td>${lvFirst(4)} items${tm.T?`<div class="tip">Real period ${tm.T.toFixed(2)} s · 1 swing ${tm.t1.toFixed(2)} s · 10 swings ${tm.t10.toFixed(2)} s</div>`:''}</td><td>✅ Complete</td></tr>
+  <tr><td><b>Level 4 – Scalars &amp; vectors</b></td><td>${lvFirst(5)} items</td><td>✅ Complete</td></tr></table>
+ <h3>Success criteria – attainment vs self-assessment</h3>
+ <table class="sc"><tr><th>Success criterion</th><th>Mastery (first try)</th><th>My rating</th></tr>${rows}</table>
+ <h3>Misconceptions to fix</h3>${mis.length?`<ul class="tight">${mis.map(m=>`<li>${m}</li>`).join('')}</ul>`:'<p>None detected – excellent! 🎉</p>'}
+ <h3>Confidence check (exit)</h3><p>Sure but wrong: <b>${overconf}</b> · Correct but unsure: <b>${underconf}</b></p>
+ <h3>Strengths</h3>${strong.length?`<ul class="tight">${strong.map(k=>`<li><b>${SCS[k]}:</b> ${SCN[k].replace('I can','Can')}</li>`).join('')}</ul>`:'<p>Keep going – every success criterion is still developing.</p>'}
+ <h3>My next steps</h3>${weak.length?`<ul class="tight">${weak.map(k=>`<li><b>${SCS[k]}:</b> ${NEXT[k]}</li>`).join('')}</ul>`:'<p>All success criteria secure. Extension: <i>How could you measure the diameter of a thin wire accurately using only a pencil and a ruler?</i></p>'}
+ <h3>Teacher summary</h3><div class="info">${sum}</div>
+ <details><summary>Question-by-question detail (for teacher)</summary><table class="sc"><tr><th>Item</th><th>SC</th><th>First try</th></tr>
+  ${S.pre.map((x,i)=>`<tr><td>Pre-check ${i+1}: ${x.q} <span class="tip">(${x.conf})</span></td><td>${x.sc}</td><td>${x.ok?'✅':'❌'}</td></tr>`).join('')}
+  ${S.items.map(x=>`<tr><td>${x.label}</td><td>${x.sc}</td><td>${x.correct?'✅':'❌'}</td></tr>`).join('')}</table></details>
+ <p class="tip">Attainment bands: 75%+ Above · 50–74% In line · below 50% Below expectations. Mastery counts first-attempt answers without hints. Progress = exit check − pre-check.</p>
+ <div class="row noprint"><button class="btn" id="pr">🖨️ Print / Save as PDF</button><button class="btn green" id="dl">⬇️ Download report</button><button class="btn light" id="again">↺ Start again</button></div>`;
+ main.appendChild(c);
+ speak(`Well done ${S.name}. Your overall attainment is ${overall} percent, ${bt}. You improved from ${pre} to ${ex} out of six.`);
+ $('#pr').onclick=()=>window.print();
+ $('#dl').onclick=()=>{const css=document.querySelector('style').textContent;const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Measurement report – ${esc(S.name)}</title><style>${css}</style></head><body><main>${c.outerHTML}</main></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=`Measurement_Report_${S.cls}_${S.name}`.replace(/[^\w\-]+/g,'_')+'.html';document.body.appendChild(a);a.click();a.remove();};
+ $('#again').onclick=()=>modal('↺ Start again?','This clears this student\'s results so a new student can begin.','Start again',()=>{S=freshState();save();go(0);});
+}
+
+/* ============ boot ============ */
+$('#tHub').onclick=()=>{location.href='index.html#/igcse/y9/physics/t1';};
+if(window.Telegram&&Telegram.WebApp){try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}}
+const SCREENS=[screenStart,()=>screenTest('pre'),screenRuler,screenCylinder,screenTiming,screenVectors,()=>screenTest('exit'),screenReflect,screenReport];
+(function boot(){const i=S.stage|0;
+ if(i>=1&&i<=7&&!(S.lv[i]&&S.lv[i].done))restartLevel(i);
+ else if(i>=1&&i<=7&&S.lv[i]&&S.lv[i].done)go(i+1);
+ else go(i>=0&&i<=8?i:0);})();
+
+</script>
+</body>
+</html>
