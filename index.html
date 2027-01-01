@@ -34,6 +34,7 @@ body.play header,body.play footer{display:none}
 body.play main{max-width:none;margin:0;padding:0}
 .pback{display:block;height:44px;line-height:44px;padding:0 16px;font-weight:700;color:var(--accent);background:var(--card);border-bottom:3px solid var(--brand);text-decoration:none;box-sizing:border-box}
 .pframe{display:block;width:100%;height:calc(100vh - 44px);height:calc(100dvh - 44px);border:0;background:#fff}
+.term{margin:20px 0 8px;padding:6px 12px;background:var(--card);border-left:5px solid var(--brand);border-radius:8px;scroll-margin-top:90px}
 footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
 </style>
 </head>
@@ -50,7 +51,7 @@ const inTG=!!(tg&&tg.initData);
 /* ---------- content map: curriculum → year → subject → term → topic ---------- */
 const CUR=[{id:'igcse',name:'IGCSE',ic:'🎓',desc:'Cambridge IGCSE · Years 9–10',open:true},{id:'emirates',name:'Emirates NT Exam',ic:'🇦🇪',desc:'Entrance exam prep · Maths & Physics',open:true,flat:true},{id:'junior',name:'Years 6–8 Science',ic:'🔍',desc:'Physics & Biology simulations',open:true,flat:true},{id:'cbse',name:'CBSE',ic:'🇮🇳',desc:'Coming soon'},{id:'icse',name:'ICSE',ic:'📘',desc:'Coming soon'}];
 const YEARS=[{id:'y9',name:'Year 9',ic:'9️⃣'},{id:'y10',name:'Year 10',ic:'🔟'}];
-const SUBJ=[{id:'physics',name:'Physics',ic:'⚛️',open:true},{id:'chemistry',name:'Chemistry',ic:'🧪'},{id:'maths',name:'Maths',ic:'📐'}];
+const SUBJ=[{id:'maths',name:'Maths',ic:'📐'},{id:'physics',name:'Physics',ic:'⚛️',open:true},{id:'chemistry',name:'Chemistry',ic:'🧪'},{id:'biology',name:'Biology',ic:'🧬'}];
 const T=(y,t,code,title,desc,x)=>Object.assign({y,t,code,title,desc},x||{});
 const TOPICS={physics:[
  T('y9',1,'1.1','Physical quantities & measurement','Ruler, measuring cylinder, timing, scalars & vectors',{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html'}),
@@ -122,23 +123,24 @@ function render(){
  document.body.classList.toggle('play',c==='play');
  if(c==='play'){if(!/^[a-z0-9-]+$/.test(y||'')){location.hash='#/';return;}
   app.innerHTML=`<a class="pback" href="${lastList}">⬅ SHEKAR SIR HUB</a><iframe class="pframe" src="${LIVE+y}/" title="Simulation" allow="camera; microphone; autoplay; fullscreen"></iframe>`;return;}
- if(!c){app.innerHTML=`<div class="info">👋 Welcome! Choose your curriculum, year, subject and term, then open a <b>simulation</b> or a printable <b>worksheet</b>. New topics are added regularly.</div><h2>Choose your curriculum</h2>`+tiles(CUR.map(x=>({...x,lock:!x.open})),'#');return;}
+ if(!c){app.innerHTML=`<div class="info">👋 Welcome! Choose your curriculum, class and subject, then open a <b>simulation</b> or a printable <b>worksheet</b>. New topics are added regularly.</div><h2>Choose your curriculum</h2>`+tiles(CUR.map(x=>({...x,lock:!x.open})),'#');return;}
  const C=find(CUR,c);if(!C||!C.open){location.hash='#/';return;}
  if(C.flat){if(!y){app.innerHTML=crumbs([['Home','#/'],[C.name]])+`<div class="info">${FLAT[c].info}</div><h2>${C.name}: ${FLAT[c].ask}</h2>`+tiles(FLAT[c].subs,'#/'+c);return;}
   const Sb=find(FLAT[c].subs,y);if(!Sb){location.hash='#/'+c;return;}return topicList(FLAT[c].data[y]||[],crumbs([['Home','#/'],[C.name,'#/'+c],[Sb.name]]),`${C.name} · ${Sb.name}`);}
- if(!y){app.innerHTML=crumbs([['Home','#/'],[C.name]])+`<h2>${C.name}: choose your year</h2>`+tiles(YEARS.map(x=>({...x,desc:'Terms 1–3'})),'#/'+c);return;}
+ if(!y){app.innerHTML=crumbs([['Home','#/'],[C.name]])+`<h2>${C.name}: choose your class</h2>`+tiles(YEARS.map(x=>({...x,desc:'Maths, Physics, Chemistry, Biology'})),'#/'+c);return;}
  const Y=find(YEARS,y);if(!Y){location.hash='#/'+c;return;}
  if(!s){app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name]])+`<h2>${Y.name}: choose a subject</h2>`+tiles(SUBJ.map(x=>({...x,lock:!x.open,desc:x.open?'Simulations & worksheets':'Coming soon'})),`#/${c}/${y}`);return;}
  const Sb=find(SUBJ,s);if(!Sb||!Sb.open){location.hash=`#/${c}/${y}`;return;}
  const tops=TOPICS[s].filter(x=>x.y===y);
- if(!t){app.innerHTML=crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name]])+`<h2>${Y.name} ${Sb.name}: choose a term</h2>`+tiles([1,2,3].map(n=>{const k=tops.filter(x=>x.t===n),r=k.filter(x=>x.sim).length;return {id:'t'+n,name:'Term '+n,ic:['1️⃣','2️⃣','3️⃣'][n-1],desc:k.length?`${k.length} topic${k.length>1?"s":""} · ${r} ready`:"Waiting for topics"};}),`#/${c}/${y}/${s}`);return;}
- const n=+t.replace('t','');const list=tops.filter(x=>x.t===n);
- topicList(list,crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name,`#/${c}/${y}/${s}`],['Term '+n]]),`${Y.name} ${Sb.name} · Term ${n}`);
+ const secs=[1,2,3].map(n=>['Term '+n,tops.filter(x=>x.t===n),'term'+n]);
+ topicList(tops,crumbs([['Home','#/'],[C.name,'#/'+c],[Y.name,`#/${c}/${y}`],[Sb.name]]),`${Y.name} ${Sb.name}: list of topics`,secs);
+ if(t){const e=document.getElementById('term'+t.replace('t',''));if(e)e.scrollIntoView();}
 }
-function topicList(list,cr,title){
- app.innerHTML=cr+`<h2>${title}</h2>`+(list.length?'':'<div class="info">Topics for this term are coming soon.</div>')+list.map(x=>`<div class="topic"><div class="t"><span class="code">${x.code}</span>${x.title} ${x.isNew?'<span class="soon new">NEW</span>':''}${!x.sim&&!x.ws?'<span class="soon">🔒 Coming soon</span>':''}</div><div class="d">${x.desc}</div><div class="btns">
+function topicList(list,cr,title,secs){
+ const card=x=>`<div class="topic"><div class="t"><span class="code">${x.code}</span>${x.title} ${x.isNew?'<span class="soon new">NEW</span>':''}${!x.sim&&!x.ws?'<span class="soon">🔒 Coming soon</span>':''}</div><div class="d">${x.desc}</div><div class="btns">
   ${x.wsOnly?'':x.sim?`<button class="btn" data-sim="${x.sim}">▶️ Simulation${x.simNote?' <small>('+x.simNote+')</small>':''}</button>`:'<span class="btn off">▶️ Simulation</span>'}
-  ${x.ws?`<button class="btn ws" data-ws="${x.ws}">🖨️ Worksheet</button>`:'<span class="btn off">🖨️ Worksheet</span>'}</div></div>`).join('');
+  ${x.ws?`<button class="btn ws" data-ws="${x.ws}">🖨️ Worksheet</button>`:'<span class="btn off">🖨️ Worksheet</span>'}</div></div>`;
+ app.innerHTML=cr+`<h2>${title}</h2>`+(secs?secs.map(([h,l,id])=>`<h3 class="term" id="${id}">${h}</h3>`+(l.length?l.map(card).join(''):'<div class="info">Topics are coming soon.</div>')).join(''):(list.length?list.map(card).join(''):'<div class="info">Topics are coming soon.</div>'));
  app.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{const u=b.dataset.sim;if(u.startsWith(LIVE)){lastList=location.hash;location.hash='#/play/'+u.slice(LIVE.length).replace('/','');}else location.href=u;});
  app.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const u=new URL(b.dataset.ws,location.href).href;if(inTG){try{tg.openLink(u);return;}catch(e){}}window.open(u,'_blank');});
 }
