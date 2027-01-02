@@ -116,7 +116,7 @@ const HS={physics:'Measurement and Units|Motion|Forces and Newton’s Laws|Momen
 
 /* What is ready. Keys: curriculum/year/subject/part of the chapter name */
 const L='https://iitshekar.github.io/';
-const R={meas:{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html'},dens:{sim:L+'density-lab/'},sound:{sim:'phy-3-4-sound.html',ws:'phy-3-4-worksheet.html'},elec:{sim:'y7-electricity.html',ws:'y7-electricity-worksheet.html'},sol:{sim:'y8-solutions.html',ws:'y8-solutions-worksheet.html'},frac:{sim:'y7-fractions.html',ws:'y7-fractions-worksheet.html'},cell:{sim:'y7-cells.html',ws:'y7-cells-worksheet.html'},peri:{sim:L+'periscope-mission/'},dig:{sim:L+'digestion-journey/'},enz:{sim:L+'enzyme-factory/'},heart:{sim:L+'heart-hero/'},rear:{sim:L+'rear-guard/',note:'needs camera'}};
+const R={meas:{sim:'phy-1-1-measurement.html',ws:'phy-1-1-worksheet.html'},dens:{sim:L+'density-lab/'},sound:{sim:'phy-3-4-sound.html',ws:'phy-3-4-worksheet.html'},elec:{sim:'y7-electricity.html',ws:'y7-electricity-worksheet.html'},sol:{sim:'y8-solutions.html',ws:'y8-solutions-worksheet.html'},frac:{sim:'y7-fractions.html',ws:'y7-fractions-worksheet.html'},cell:{sim:'y7-cells.html',ws:'y7-cells-worksheet.html'},peri:{sim:L+'periscope-mission/'},dig:{sim:'y8-digestion.html',ws:'y8-digestion-worksheet.html'},int:{sim:'y7-integers.html',ws:'y7-integers-worksheet.html'},mass:{sim:'g7-conservation-of-mass.html',ws:'g7-conservation-of-mass-worksheet.html'},large:{sim:'c7-large-numbers.html',ws:'c7-large-numbers-worksheet.html'},tiss:{sim:'i7-tissues.html',ws:'i7-tissues-worksheet.html'},enz:{sim:L+'enzyme-factory/'},heart:{sim:L+'heart-hero/'},rear:{sim:L+'rear-guard/',note:'needs camera'}};
 const READY=[
 ['igcse/8/chemistry','Properties of materials',R.sol],['cbse/8/chemistry','9 The Amazing',R.sol],['american/8/chemistry','Mixtures and Solutions',R.sol],
 ['igcse/7/maths','Fractions',R.frac],['cbse/7/maths','Part 1: 8 Working with Fractions',R.frac],['icse/7/maths','Fractions',R.frac],
@@ -126,6 +126,8 @@ const READY=[
 ['igcse/11/physics','1.1',R.meas],['igcse/11/physics','1.4',R.dens],['igcse/11/physics','3.4',R.sound],['igcse/11/biology','9 Transport in animals',R.heart],
 ['cbse/7/physics','3 Electricity',R.elec],['cbse/7/physics','11 Light',R.peri],['cbse/7/biology','9 Life',R.dig],['cbse/9/physics','10 Sound',R.sound],
 ['icse/6/biology','Digestive',R.dig],['icse/6/biology','Circulatory',R.heart],['icse/7/physics','Electricity',R.elec],['icse/8/biology','Circulatory',R.heart],['icse/9/physics','Sound',R.sound],
-['american/6/biology','Body Systems',R.heart],['american/7/physics','Electricity and Circuits',R.elec],['american/7/biology','Food and Digestion',R.dig]];
+['american/6/biology','Body Systems',R.heart],['american/7/physics','Electricity and Circuits',R.elec],['american/7/biology','Food and Digestion',R.dig],
+['igcse/7/maths','Integers',R.int],['igcse/8/maths','Integers',R.int],['icse/6/maths','Integers',R.int],['icse/7/maths','Integers',R.int],
+['american/7/chemistry','Conservation of Mass',R.mass],['cbse/7/maths','Part 1: 1 Large',R.large],['icse/7/biology','Plant and Animal Tissues',R.tiss]];
 function chapters(c,y,s){const t=(CH[c]&&CH[c][y]&&CH[c][y][s])||'';const k=c+'/'+y+'/'+s;
  return t.split('|').filter(Boolean).map(n=>{const r=READY.find(x=>x[0]===k&&n.startsWith(x[1]));return Object.assign({name:n},r?r[2]:{},r&&c!=='igcse'&&r[2].ws?{other:true}:{});});}
